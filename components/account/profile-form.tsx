@@ -5,22 +5,33 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, NativeSelect } from "@/components/ui/input";
 import { FormMessage } from "@/components/admin/org-dialogs";
 import { useSubmit } from "@/components/admin/use-submit";
-import { ROLE_LABEL, type Me } from "@/lib/api";
+import { useI18n } from "@/components/app/i18n";
+import type { Me } from "@/lib/api";
+import { LOCALE_LABEL, LOCALES } from "@/lib/i18n/dict";
+import { TIMEZONES } from "@/lib/i18n/format";
 
-/** Profil pribadi: nama bisa diubah; email dan foto mengikuti akun Google. */
+/** Profil pribadi: nama, bahasa, dan zona waktu. Email dan foto mengikuti akun Google. */
 export function ProfileForm({ me }: { me: Me }) {
+  const { d, locale } = useI18n();
   const { submit, pending, fields, message, control } = useSubmit();
   const [saved, setSaved] = React.useState(false);
   const role = me.user.internalRole ?? me.user.clientRole ?? "";
+  const zones = TIMEZONES.some((z) => z.value === me.user.timezone)
+    ? TIMEZONES
+    : [{ value: me.user.timezone, id: me.user.timezone, en: me.user.timezone }, ...TIMEZONES];
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSaved(false);
-    const name = String(new FormData(e.currentTarget).get("name") ?? "");
-    if (await submit("/me/profile", { name }, "PUT")) setSaved(true);
+    const f = new FormData(e.currentTarget);
+    const body = { name: String(f.get("name") ?? ""), locale: String(f.get("locale")), timezone: String(f.get("timezone")) };
+    if (!(await submit("/me/profile", body, "PUT"))) return;
+    // Bahasa/zona berubah: muat ulang supaya seluruh halaman (dan data user di memori) ikut berganti.
+    if (body.locale !== me.user.locale || body.timezone !== me.user.timezone) window.location.reload();
+    else setSaved(true);
   }
 
   return (
@@ -31,26 +42,45 @@ export function ProfileForm({ me }: { me: Me }) {
           <div className="flex flex-col">
             <span className="font-medium">{me.user.name}</span>
             <span className="text-xs text-fg-2">
-              {ROLE_LABEL[role]}
+              {d.roles[role]}
               {me.organization ? ` · ${me.organization.name}` : ""}
             </span>
           </div>
         </div>
         <FormMessage text={message} />
-        <Field label="Nama" htmlFor="name" error={fields.name}>
+        <Field label={d.profile.name} htmlFor="name" error={fields.name}>
           <Input {...control("name")} name="name" defaultValue={me.user.name} onChange={() => setSaved(false)} />
         </Field>
-        <Field label="Email" htmlFor="email" help="Email adalah kunci masuk dan tidak bisa diubah sendiri. Foto mengikuti akun Google.">
+        <Field label={d.profile.email} htmlFor="email" help={d.profile.emailHelp}>
           <Input id="email" value={me.user.email} disabled readOnly />
         </Field>
-        <p className="text-xs text-fg-3">Bahasa dan zona waktu menyusul. Notifikasi diatur di bawah.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={d.profile.language} htmlFor="locale" help={d.profile.languageHelp} error={fields.locale}>
+            <NativeSelect {...control("locale")} name="locale" defaultValue={me.user.locale} onChange={() => setSaved(false)}>
+              {LOCALES.map((l) => (
+                <option key={l} value={l}>
+                  {LOCALE_LABEL[l]}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field label={d.profile.timezone} htmlFor="timezone" help={d.profile.timezoneHelp} error={fields.timezone}>
+            <NativeSelect {...control("timezone")} name="timezone" defaultValue={me.user.timezone} onChange={() => setSaved(false)}>
+              {zones.map((z) => (
+                <option key={z.value} value={z.value}>
+                  {z[locale]}
+                </option>
+              ))}
+            </NativeSelect>
+          </Field>
+        </div>
         <div className="flex items-center gap-3">
           <Button type="submit" variant="primary" disabled={pending}>
-            {pending ? "Menyimpan…" : "Simpan"}
+            {pending ? d.common.saving : d.common.save}
           </Button>
           {saved && (
             <span role="status" className="text-sm text-fg-2">
-              Tersimpan.
+              {d.common.saved}
             </span>
           )}
         </div>

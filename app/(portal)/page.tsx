@@ -9,6 +9,9 @@ import { EmptyState, MetricCard, PageBody, PageHeader, Section } from "@/compone
 import { ListSkeleton, TicketRows } from "@/components/tickets/ticket-list";
 import { TicketNo } from "@/components/app/ticket-bits";
 import { getCurrentUser } from "@/lib/session";
+import { getI18n } from "@/lib/i18n/server";
+import { Tr } from "@/components/app/i18n";
+import type { Dict } from "@/lib/i18n/dict";
 import { apiGet } from "@/lib/server-api";
 import type { ClientHome } from "@/lib/dashboard";
 import type { TicketCounts, TicketList } from "@/lib/tickets";
@@ -19,7 +22,7 @@ export const metadata = { title: "Beranda" };
 export default function BerandaPage() {
   return (
     <PageBody>
-      <Suspense fallback={<PageHeader title="Beranda" />}>
+      <Suspense fallback={<PageHeader title={<Tr k="home.title" />} />}>
         <Header />
       </Suspense>
 
@@ -28,11 +31,11 @@ export default function BerandaPage() {
       </Suspense>
 
       <Section
-        title="Update terbaru"
+        title={<Tr k="home.recent" />}
         actions={
           <Button variant="link" asChild>
             <Link href="/tiket">
-              Semua tiket
+              <Tr k="home.allTickets" />
               <ArrowRight />
             </Link>
           </Button>
@@ -50,28 +53,28 @@ export default function BerandaPage() {
   );
 }
 
-/** Sapaan menurut jam di WIB (zona per user menyusul di tahap dua bahasa). */
-function greeting(now: Date) {
-  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(now));
-  if (h < 11) return "Selamat pagi";
-  if (h < 15) return "Selamat siang";
-  if (h < 18) return "Selamat sore";
-  return "Selamat malam";
+/** Sapaan menurut jam di zona waktu user. */
+function greeting(h: number, d: Dict) {
+  if (h < 11) return d.home.morning;
+  if (h < 15) return d.home.afternoon;
+  if (h < 18) return d.home.evening;
+  return d.home.night;
 }
 
 async function Header() {
   const me = await getCurrentUser();
+  const { d, fmt } = await getI18n();
   await connection(); // sapaan tergantung jam saat ini, jadi dirender per permintaan
   return (
     <PageHeader
-      title={`${greeting(new Date())}, ${me.user.name.split(" ")[0]}`}
+      title={`${greeting(fmt.hour(new Date()), d)}, ${me.user.name.split(" ")[0]}`}
       description={me.organization?.name}
       actions={
         me.user.clientRole !== "viewer" && (
           <Button variant="primary" asChild>
             <Link href="/tiket/baru">
               <Plus />
-              Laporkan masalah
+              {d.home.report}
             </Link>
           </Button>
         )
@@ -80,20 +83,23 @@ async function Header() {
   );
 }
 
-const ACTION: Partial<Record<TicketStatus, { reason: string; button: string }>> = {
-  need_info: { reason: "Tim Support menunggu jawaban Anda", button: "Jawab" },
-  ready_for_uat: { reason: "Perbaikan selesai, silakan dicek", button: "Cek hasil" },
-  awaiting_approval: { reason: "Estimasi menunggu persetujuan Anda", button: "Tinjau" },
-};
+function actions(d: Dict): Partial<Record<TicketStatus, { reason: string; button: string }>> {
+  return {
+    need_info: { reason: d.home.reasonReply, button: d.home.buttonReply },
+    ready_for_uat: { reason: d.home.reasonVerify, button: d.home.buttonVerify },
+    awaiting_approval: { reason: d.home.reasonApprove, button: d.home.buttonApprove },
+  };
+}
 
 async function Home() {
-  const h = await apiGet<ClientHome>("/dashboard/home");
+  const [h, { d }] = await Promise.all([apiGet<ClientHome>("/dashboard/home"), getI18n()]);
+  const ACTION = actions(d);
   return (
     <div className="flex flex-col gap-6">
       {h.actions.length > 0 && (
         <section aria-labelledby="perlu-tindakan" className="flex flex-col gap-3 rounded-lg bg-primary p-4 text-on-primary">
           <h2 id="perlu-tindakan" className="text-md font-medium">
-            Perlu tindakan Anda
+            {d.home.needsAction}
           </h2>
           <ul className="flex flex-col divide-y divide-[color-mix(in_srgb,var(--on-primary)_15%,transparent)]">
             {h.actions.map((a) => {
@@ -109,7 +115,7 @@ async function Home() {
                   </div>
                   <Button size="sm" className="border-on-primary bg-on-primary text-primary hover:opacity-90" asChild>
                     <Link href={`/tiket/${encodeURIComponent(a.ticketNo)}`}>
-                      {act?.button ?? "Buka"}
+                      {act?.button ?? d.common.open}
                       <ArrowRight />
                     </Link>
                   </Button>
@@ -120,9 +126,9 @@ async function Home() {
         </section>
       )}
 
-      <Section title="Produk">
+      <Section title={d.home.products}>
         {h.products.length === 0 ? (
-          <EmptyState icon={<Package />} title="Belum ada produk" description="Produk yang bisa Anda akses akan muncul di sini." />
+          <EmptyState icon={<Package />} title={d.home.noProducts} description={d.home.noProductsHint} />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {h.products.map((p) => (
@@ -130,27 +136,27 @@ async function Home() {
                 <div className="flex items-start gap-2">
                   <div className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-medium">{p.name}</span>
-                    <span className="text-xs text-fg-3">{p.version ? `Versi ${p.version}` : "Versi belum dicatat"}</span>
+                    <span className="text-xs text-fg-3">{p.version ? d.home.version(p.version) : d.home.noVersion}</span>
                   </div>
                   {p.outage ? (
                     <Badge variant="solid">
                       <CircleAlert />
-                      Gangguan
+                      {d.home.outage}
                     </Badge>
                   ) : (
                     <Badge>
                       <CircleCheck />
-                      Normal
+                      {d.home.normal}
                     </Badge>
                   )}
                 </div>
                 <div className="flex gap-4 text-sm">
                   <Link href={`/tiket?product=${p.id}`} className="hover:underline">
-                    <span className="font-mono tabular">{p.active}</span> <span className="text-fg-2">tiket aktif</span>
+                    <span className="font-mono tabular">{p.active}</span> <span className="text-fg-2">{d.home.activeTickets}</span>
                   </Link>
                   {p.waiting > 0 && (
                     <span>
-                      <span className="font-mono tabular">{p.waiting}</span> <span className="text-fg-2">menunggu Anda</span>
+                      <span className="font-mono tabular">{p.waiting}</span> <span className="text-fg-2">{d.home.waitingYou}</span>
                     </span>
                   )}
                 </div>
@@ -164,25 +170,25 @@ async function Home() {
 }
 
 async function Summary() {
-  const c = await apiGet<TicketCounts>("/tickets/counts");
+  const [c, { d }] = await Promise.all([apiGet<TicketCounts>("/tickets/counts"), getI18n()]);
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <MetricCard label="Aktif" value={c.open} mono />
-      <MetricCard label="Menunggu tim Anda" value={c.waitingOnClient} mono />
-      <MetricCard label="Sedang dikerjakan" value={c.inProgress} mono />
-      <MetricCard label="Selesai bulan ini" value={c.resolvedThisMonth} mono />
+      <MetricCard label={d.home.mActive} value={c.open} mono />
+      <MetricCard label={d.home.mWaiting} value={c.waitingOnClient} mono />
+      <MetricCard label={d.home.mInProgress} value={c.inProgress} mono />
+      <MetricCard label={d.home.mResolvedMonth} value={c.resolvedThisMonth} mono />
     </div>
   );
 }
 
 async function Recent() {
-  const list = await apiGet<TicketList>("/tickets?view=all");
+  const [list, { d }] = await Promise.all([apiGet<TicketList>("/tickets?view=all"), getI18n()]);
   return (
     <TicketRows
       list={{ ...list, items: list.items.slice(0, 5) }}
       audience="client"
       hrefBase="/tiket"
-      empty={<EmptyState icon={<Ticket />} title="Belum ada tiket" description="Laporan yang dikirim tim Anda akan muncul di sini." />}
+      empty={<EmptyState icon={<Ticket />} title={d.home.noTickets} description={d.home.noTicketsHint} />}
     />
   );
 }

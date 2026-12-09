@@ -22,6 +22,7 @@ export type Me = {
     internalRole: "super_admin" | "developer" | null;
     clientRole: "admin" | "member" | "viewer" | null;
     locale: "id" | "en";
+    timezone: string;
   };
   organization: { id: string; code: string; name: string } | null;
 };

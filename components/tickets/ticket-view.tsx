@@ -7,7 +7,6 @@ import { PriorityIndicator, StatusBadge, TicketNo } from "@/components/app/ticke
 import { PRIORITY_LABEL, statusDisplay, type Audience, type Priority, type TicketStatus } from "@/lib/ticket-status";
 import {
   CANCEL_REASON_LABEL,
-  formatDateTime,
   TYPE_LABEL,
   type TicketDetail,
   type TicketEvent,
@@ -15,6 +14,7 @@ import {
 } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
 import { MentionText } from "@/components/tickets/mentions";
+import { Time } from "@/components/app/i18n";
 import { AttachmentList } from "@/components/tickets/attachments";
 
 export function TicketHeader({ t, audience }: { t: TicketDetail; audience: Audience }) {
@@ -42,7 +42,7 @@ export function ReportCard({ t }: { t: TicketDetail }) {
       <CardHeader className="flex-row items-center gap-2">
         <Avatar name={t.reporter.name} support={t.reporter.support} />
         <span className="text-sm font-medium">{t.reporter.name}</span>
-        <span className="text-xs text-fg-3">melaporkan · {formatDateTime(t.createdAt)}</span>
+        <span className="text-xs text-fg-3">melaporkan · <Time iso={t.createdAt} /></span>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         <p className="whitespace-pre-wrap break-words">{t.description}</p>
@@ -93,7 +93,7 @@ export function Timeline({ t, audience }: { t: TicketDetail; audience: Audience 
             <span>
               <span className="font-medium text-fg">{it.e.actor?.name ?? "Sistem"}</span> {eventText(it.e, audience)}
             </span>
-            <span className="ml-auto shrink-0 text-fg-3">{formatDateTime(it.e.createdAt)}</span>
+            <span className="ml-auto shrink-0 text-fg-3"><Time iso={it.e.createdAt} /></span>
           </li>
         ),
       )}
@@ -119,7 +119,7 @@ function MessageBubble({ m }: { m: TicketMessage }) {
             Catatan internal
           </Badge>
         )}
-        <span className="ml-auto text-xs text-fg-3">{formatDateTime(m.createdAt)}</span>
+        <span className="ml-auto text-xs text-fg-3"><Time iso={m.createdAt} /></span>
       </div>
       {m.body && (
         <p className="whitespace-pre-wrap break-words text-sm">
@@ -167,11 +167,11 @@ export function InfoPanel({ t, audience }: { t: TicketDetail; audience: Audience
           <Row label="Produk" value={t.productName} />
           <Row label="Jenis" value={TYPE_LABEL[t.type]} />
           <Row label="Pelapor" value={t.reporter.name} />
-          <Row label="Dibuat" value={formatDateTime(t.createdAt)} />
-          <Row label="Aktivitas terakhir" value={formatDateTime(t.lastActivityAt)} />
+          <Row label="Dibuat" value=<Time iso={t.createdAt} /> />
+          <Row label="Aktivitas terakhir" value=<Time iso={t.lastActivityAt} /> />
           {t.pageUrl && <Row label="Halaman" value={t.pageUrl} />}
           {t.affectedCount > 1 && <Row label="Terdampak" value={`${t.affectedCount} orang`} />}
-          {t.resolvedAt && <Row label="Selesai" value={formatDateTime(t.resolvedAt)} />}
+          {t.resolvedAt && <Row label="Selesai" value=<Time iso={t.resolvedAt} /> />}
           {internal && ua && <Row label="Browser" value={ua} small />}
         </dl>
       </CardContent>

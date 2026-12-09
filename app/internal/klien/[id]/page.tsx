@@ -14,7 +14,7 @@ import { GrantAccessDialog, RevokeAccessButton } from "@/components/admin/team-d
 import { requireSuperAdmin } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import { CLIENT_ROLE_LABEL, ORG_STATUS_LABEL, PRODUCT_KIND_LABEL, USER_STATUS_LABEL, type OrgDetail } from "@/lib/admin";
-import { formatDateTime } from "@/lib/tickets";
+import { Time } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Detail PT" };
@@ -127,7 +127,7 @@ async function Detail({ params }: Props) {
                       {u.role === "admin" ? "Semua produk" : u.productIds.map((p) => productName.get(p)).filter(Boolean).join(", ") || "Belum ada akses produk"}
                     </span>
                     <span className="w-36 text-right text-xs text-fg-3">
-                      {u.status === "active" && u.lastLoginAt ? `Masuk ${formatDateTime(u.lastLoginAt)}` : USER_STATUS_LABEL[u.status]}
+                      {u.status === "active" && u.lastLoginAt ? <>Masuk <Time iso={u.lastLoginAt} /></> : USER_STATUS_LABEL[u.status]}
                     </span>
                     <UserDialog orgId={org.id} user={u} products={org.clientProducts} />
                   </div>
@@ -165,7 +165,7 @@ async function Detail({ params }: Props) {
                     <Badge variant={g.scope === "organization" ? "outline" : "subtle"}>
                       {g.scope === "organization" ? "Seluruh PT" : g.productName}
                     </Badge>
-                    <span className="w-36 text-right text-xs text-fg-3">Sejak {formatDateTime(g.grantedAt)}</span>
+                    <span className="w-36 text-right text-xs text-fg-3">Sejak <Time iso={g.grantedAt} /></span>
                     <RevokeAccessButton grant={g} />
                   </div>
                 ))}

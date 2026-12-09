@@ -137,26 +137,6 @@ export type TicketDetail = TicketSummary & {
 export type ProductOption = { id: string; name: string; orgCode: string; orgName: string };
 export type Option = { id: string; name: string };
 
-const dateFmt = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Jakarta",
-});
-const shortFmt = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
-
-/** "9 Des 2026, 14.05" (WIB). */
-export function formatDateTime(iso: string) {
-  return dateFmt.format(new Date(iso));
-}
-
-/** "9 Des" (WIB), untuk kolom daftar. */
-export function formatShortDate(iso: string) {
-  return shortFmt.format(new Date(iso));
-}
-
 /** Susun query string dari objek; nilai kosong dibuang. */
 export function qs(params: Record<string, string | number | undefined | null>) {
   const sp = new URLSearchParams();

@@ -4,7 +4,6 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { PUBLIC_API_URL } from "@/lib/api";
 import { apiSend } from "@/lib/client-api";
-import { formatShortDate } from "@/lib/tickets";
 
 export type NotificationItem = {
   id: string;
@@ -43,15 +42,6 @@ export function fetchNotifications(before?: string, limit = 20) {
 
 export function markRead(ids: string[]) {
   return apiSend("/notifications/read", { ids });
-}
-
-/** "baru saja", "5 mnt lalu", "3 jam lalu", lalu tanggal pendek. */
-export function timeAgo(iso: string, now = Date.now()) {
-  const s = Math.max(0, (now - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "baru saja";
-  if (s < 3600) return `${Math.floor(s / 60)} mnt lalu`;
-  if (s < 86400) return `${Math.floor(s / 3600)} jam lalu`;
-  return formatShortDate(iso);
 }
 
 type Listener = () => void;

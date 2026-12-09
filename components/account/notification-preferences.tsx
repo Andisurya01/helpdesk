@@ -5,18 +5,20 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/checkbox";
 import { apiSend } from "@/lib/client-api";
 import type { NotificationPreference } from "@/lib/notifications";
+import { useI18n } from "@/components/app/i18n";
 
 type Channel = "inApp" | "email";
-const CHANNELS: { key: Channel; label: string }[] = [
-  { key: "inApp", label: "Aplikasi" },
-  { key: "email", label: "Email" },
-];
 
 /**
  * Tabel jenis kejadian × saluran. Setiap sakelar langsung tersimpan.
  * Undangan dan tautan masuk selalu dikirim (wajib), jadi tidak ada di daftar ini.
  */
 export function NotificationPreferences({ initial }: { initial: NotificationPreference[] }) {
+  const { d } = useI18n();
+  const CHANNELS: { key: Channel; label: string }[] = [
+    { key: "inApp", label: d.notif.channelApp },
+    { key: "email", label: d.notif.channelEmail },
+  ];
   const [items, setItems] = React.useState(initial);
   const [status, setStatus] = React.useState("");
 
@@ -24,11 +26,11 @@ export function NotificationPreferences({ initial }: { initial: NotificationPref
     const before = items;
     const next = items.map((p) => (p.type === type ? { ...p, channels: { ...p.channels, [channel]: on } } : p));
     setItems(next);
-    setStatus("Menyimpan…");
+    setStatus(d.common.saving);
     const row = next.find((p) => p.type === type)!;
     const res = await apiSend("/me/notification-preferences", { items: [{ type, channels: row.channels }] }, "PUT");
     if (res.ok) {
-      setStatus("Tersimpan.");
+      setStatus(d.common.saved);
     } else {
       setItems(before);
       setStatus(res.message);
@@ -38,11 +40,11 @@ export function NotificationPreferences({ initial }: { initial: NotificationPref
   return (
     <Card className="overflow-hidden">
       <table className="w-full text-sm">
-        <caption className="sr-only">Saluran notifikasi per jenis kejadian</caption>
+        <caption className="sr-only">{d.notif.prefsCaption}</caption>
         <thead>
           <tr className="border-b border-line text-left text-xs text-fg-3">
             <th scope="col" className="px-4 py-2 font-normal">
-              Kejadian
+              {d.notif.event}
             </th>
             {CHANNELS.map((c) => (
               <th key={c.key} scope="col" className="w-20 px-2 py-2 text-center font-normal">
@@ -63,7 +65,7 @@ export function NotificationPreferences({ initial }: { initial: NotificationPref
                   <Switch
                     checked={p.channels[c.key]}
                     onCheckedChange={(on) => toggle(p.type, c.key, on)}
-                    aria-label={`${p.label} lewat ${c.label.toLowerCase()}`}
+                    aria-label={d.notif.via(p.label, c.label.toLowerCase())}
                   />
                 </td>
               ))}
@@ -72,7 +74,7 @@ export function NotificationPreferences({ initial }: { initial: NotificationPref
         </tbody>
       </table>
       <p role="status" className="min-h-9 border-t border-line px-4 py-2 text-xs text-fg-3">
-        {status || "Email beberapa kejadian di tiket yang sama dalam 5 menit digabung jadi satu."}
+        {status || d.notif.batchHint}
       </p>
     </Card>
   );

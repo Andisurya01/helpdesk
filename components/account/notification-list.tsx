@@ -8,9 +8,11 @@ import { Skeleton } from "@/components/ui/feedback";
 import { EmptyState } from "@/components/app/page-header";
 import { NotificationRow } from "@/components/app/notification-bell";
 import { fetchNotifications, markRead, type NotificationItem } from "@/lib/notifications";
+import { useI18n } from "@/components/app/i18n";
 
 /** Halaman semua notifikasi: 20 per muatan, "Muat lebih banyak" untuk yang lebih lama. */
 export function NotificationList() {
+  const { d } = useI18n();
   const [items, setItems] = React.useState<NotificationItem[] | null>(null);
   const [more, setMore] = React.useState(false);
   const [unread, setUnread] = React.useState(0);
@@ -42,13 +44,13 @@ export function NotificationList() {
   }
 
   if (items === null) return <Skeleton className="h-72" />;
-  if (items.length === 0) return <EmptyState icon={<Bell />} title="Belum ada notifikasi" />;
+  if (items.length === 0) return <EmptyState icon={<Bell />} title={d.notif.emptyTitle} />;
   return (
     <div className="flex flex-col gap-3">
       {unread > 0 && (
         <Button size="sm" className="self-end" onClick={markAll}>
           <CheckCheck />
-          Tandai semua dibaca
+          {d.notif.markAll}
         </Button>
       )}
       <Card className="overflow-hidden py-1">
@@ -62,7 +64,7 @@ export function NotificationList() {
       </Card>
       {more && (
         <Button className="self-center" onClick={loadMore} disabled={loading}>
-          {loading ? "Memuat…" : "Muat lebih banyak"}
+          {loading ? d.common.loading : d.common.loadMore}
         </Button>
       )}
     </div>

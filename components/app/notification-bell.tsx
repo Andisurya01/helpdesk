@@ -5,15 +5,17 @@ import Link from "next/link";
 import { Bell, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/overlay";
-import { timeAgo, useNotifications, type NotificationItem } from "@/lib/notifications";
+import { useNotifications, type NotificationItem } from "@/lib/notifications";
+import { useI18n } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
 
 /** Lonceng di bilah atas: jumlah belum dibaca, daftar terbaru, dan tautan ke halaman semua notifikasi. */
 export function NotificationBell({ allHref }: { allHref: string }) {
   const { page, reload, markAll, markOne } = useNotifications(8);
   const [open, setOpen] = React.useState(false);
+  const { d } = useI18n();
   const unread = page?.unread ?? 0;
-  const label = unread > 0 ? `Notifikasi, ${unread} belum dibaca` : "Notifikasi";
+  const label = unread > 0 ? d.notif.titleUnread(unread) : d.notif.title;
 
   return (
     <Popover
@@ -38,18 +40,18 @@ export function NotificationBell({ allHref }: { allHref: string }) {
       </PopoverTrigger>
       <PopoverContent className="flex w-[min(24rem,calc(100vw-1.5rem))] flex-col p-0">
         <div className="flex items-center gap-2 border-b border-line px-3 py-2">
-          <h2 className="text-sm font-medium">Notifikasi</h2>
+          <h2 className="text-sm font-medium">{d.notif.title}</h2>
           {unread > 0 && (
             <Button variant="ghost" size="sm" className="ml-auto" onClick={markAll}>
               <CheckCheck />
-              Tandai semua dibaca
+              {d.notif.markAll}
             </Button>
           )}
         </div>
         {page === null ? (
-          <p className="px-3 py-6 text-center text-sm text-fg-3">Memuat…</p>
+          <p className="px-3 py-6 text-center text-sm text-fg-3">{d.common.loading}</p>
         ) : page.items.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-fg-3">Belum ada notifikasi.</p>
+          <p className="px-3 py-6 text-center text-sm text-fg-3">{d.notif.empty}</p>
         ) : (
           <ul className="max-h-[min(26rem,70dvh)] overflow-y-auto py-1">
             {page.items.map((n) => (
@@ -68,7 +70,7 @@ export function NotificationBell({ allHref }: { allHref: string }) {
         <div className="border-t border-line p-1">
           <Button variant="ghost" size="sm" className="w-full" asChild>
             <Link href={allHref} onClick={() => setOpen(false)}>
-              Lihat semua notifikasi
+              {d.notif.seeAll}
             </Link>
           </Button>
         </div>
@@ -78,6 +80,7 @@ export function NotificationBell({ allHref }: { allHref: string }) {
 }
 
 export function NotificationRow({ item, onOpen }: { item: NotificationItem; onOpen?: () => void }) {
+  const { d, fmt } = useI18n();
   return (
     <Link
       href={item.href}
@@ -95,8 +98,8 @@ export function NotificationRow({ item, onOpen }: { item: NotificationItem; onOp
         </span>
         <span className="line-clamp-2">{item.text}</span>
         <span className="text-xs text-fg-3">
-          {timeAgo(item.createdAt)}
-          {!item.read && <span className="sr-only"> · belum dibaca</span>}
+          {fmt.ago(item.createdAt)}
+          {!item.read && <span className="sr-only"> · {d.common.unread}</span>}
         </span>
       </span>
     </Link>

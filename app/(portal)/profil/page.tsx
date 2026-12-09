@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/feedback";
 import { PageBody, PageHeader, Section } from "@/components/app/page-header";
 import { ProfileForm } from "@/components/account/profile-form";
+import { Tr } from "@/components/app/i18n";
 import { NotificationPreferences } from "@/components/account/notification-preferences";
 import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
@@ -12,11 +13,11 @@ export const metadata = { title: "Profil" };
 export default function ProfilPage() {
   return (
     <PageBody className="max-w-2xl">
-      <PageHeader title="Profil" />
+      <PageHeader title={<Tr k="profile.title" />} />
       <Suspense fallback={<Skeleton className="h-72" />}>
         <Form />
       </Suspense>
-      <Section title="Notifikasi" description="Pilih saluran untuk setiap jenis kejadian.">
+      <Section title={<Tr k="notif.prefsTitle" />} description={<Tr k="notif.prefsDescription" />}>
         <Suspense fallback={<Skeleton className="h-64" />}>
           <Preferences />
         </Suspense>

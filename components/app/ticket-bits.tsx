@@ -1,6 +1,9 @@
+"use client";
+
 import { Check, Circle, CircleDot, Contrast as CircleHalf, TriangleAlert, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/components/app/i18n";
 import {
   PRIORITY_LABEL,
   statusDisplay,
@@ -23,7 +26,7 @@ const icons: Record<StatusIcon, React.ComponentType<{ className?: string }>> = {
 export function StatusBadge({
   status,
   audience,
-  locale = "id",
+  locale,
   className,
 }: {
   status: TicketStatus;
@@ -31,7 +34,8 @@ export function StatusBadge({
   locale?: Locale;
   className?: string;
 }) {
-  const d = statusDisplay(status, audience, locale);
+  const ctx = useI18n();
+  const d = statusDisplay(status, audience, locale ?? ctx.locale);
   const Icon = icons[d.icon];
   return (
     <Badge variant={d.tone} className={className}>
@@ -46,7 +50,7 @@ const level: Record<Exclude<Priority, "urgent">, number> = { low: 1, medium: 2, 
 /** Prioritas: batang sinyal 1–3; Darurat menjadi badge solid dengan ikon peringatan. */
 export function PriorityIndicator({
   priority,
-  locale = "id",
+  locale,
   showLabel = false,
   className,
 }: {
@@ -55,7 +59,8 @@ export function PriorityIndicator({
   showLabel?: boolean;
   className?: string;
 }) {
-  const label = PRIORITY_LABEL[priority][locale];
+  const ctx = useI18n();
+  const label = PRIORITY_LABEL[priority][locale ?? ctx.locale];
   if (priority === "urgent") {
     return (
       <Badge variant="solid" className={className}>

@@ -11,7 +11,7 @@ import { ListSkeleton } from "@/components/tickets/ticket-list";
 import { requireSuperAdmin } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import { INTERNAL_ROLE_LABEL, USER_STATUS_LABEL, type TeamMember } from "@/lib/admin";
-import { formatDateTime } from "@/lib/tickets";
+import { Time } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Tim dan akses" };
@@ -59,7 +59,7 @@ async function TeamList() {
             <Badge variant={m.role === "super_admin" ? "outline" : "subtle"}>{INTERNAL_ROLE_LABEL[m.role]}</Badge>
             <span className="w-28 text-right text-xs text-fg-2 tabular">{m.openTickets} tiket aktif</span>
             <span className="w-36 text-right text-xs text-fg-3">
-              {m.status === "active" && m.lastLoginAt ? `Masuk ${formatDateTime(m.lastLoginAt)}` : USER_STATUS_LABEL[m.status]}
+              {m.status === "active" && m.lastLoginAt ? <>Masuk <Time iso={m.lastLoginAt} /></> : USER_STATUS_LABEL[m.status]}
             </span>
             <TeamMemberDialog member={m} />
           </div>

@@ -15,60 +15,61 @@ import {
   Ticket,
   Users,
 } from "lucide-react";
+import type { Text } from "@/lib/i18n/dict";
 
 export type NavItem = {
   href: string;
-  label: string;
+  label: Text;
   icon: LucideIcon;
   /** Peran yang boleh melihat menu ini; kosong = semua. */
   roles?: string[];
 };
-export type NavSection = { label?: string; items: NavItem[] };
+export type NavSection = { label?: Text; items: NavItem[] };
 export type NavConfig = { main: NavSection[]; footer: NavItem[] };
 
 export const portalNav: NavConfig = {
   main: [
     {
       items: [
-        { href: "/", label: "Beranda", icon: House },
-        { href: "/tiket", label: "Tiket", icon: Ticket },
-        { href: "/produk", label: "Produk", icon: Package },
+        { href: "/", label: { id: "Beranda", en: "Home" }, icon: House },
+        { href: "/tiket", label: { id: "Tiket", en: "Tickets" }, icon: Ticket },
+        { href: "/produk", label: { id: "Produk", en: "Products" }, icon: Package },
       ],
     },
     {
-      label: "Perusahaan",
+      label: { id: "Perusahaan", en: "Company" },
       items: [
-        { href: "/pengguna", label: "Pengguna", icon: Users, roles: ["admin"] },
-        { href: "/kontrak", label: "Kontrak", icon: FileText, roles: ["admin"] },
+        { href: "/pengguna", label: { id: "Pengguna", en: "Users" }, icon: Users, roles: ["admin"] },
+        { href: "/kontrak", label: { id: "Kontrak", en: "Contracts" }, icon: FileText, roles: ["admin"] },
       ],
     },
   ],
-  footer: [{ href: "/profil", label: "Profil", icon: CircleUserRound }],
+  footer: [{ href: "/profil", label: { id: "Profil", en: "Profile" }, icon: CircleUserRound }],
 };
 
 export const internalNav: NavConfig = {
   main: [
     {
-      label: "Kerja",
+      label: { id: "Kerja", en: "Work" },
       items: [
-        { href: "/internal", label: "Inbox", icon: Inbox },
-        { href: "/internal/kanban", label: "Kanban", icon: SquareKanban },
-        { href: "/internal/dashboard", label: "Dashboard", icon: ChartNoAxesColumn },
-        { href: "/internal/issue", label: "Issue induk", icon: Layers },
-        { href: "/internal/rilis", label: "Rilis", icon: Rocket },
+        { href: "/internal", label: { id: "Inbox", en: "Inbox" }, icon: Inbox },
+        { href: "/internal/kanban", label: { id: "Kanban", en: "Kanban" }, icon: SquareKanban },
+        { href: "/internal/dashboard", label: { id: "Dashboard", en: "Dashboard" }, icon: ChartNoAxesColumn },
+        { href: "/internal/issue", label: { id: "Issue induk", en: "Parent issues" }, icon: Layers },
+        { href: "/internal/rilis", label: { id: "Rilis", en: "Releases" }, icon: Rocket },
       ],
     },
     {
-      label: "Data",
+      label: { id: "Data", en: "Data" },
       items: [
-        { href: "/internal/klien", label: "Klien", icon: Building2, roles: ["super_admin"] },
-        { href: "/internal/produk", label: "Produk", icon: Package, roles: ["super_admin"] },
-        { href: "/internal/pengumuman", label: "Pengumuman", icon: Megaphone, roles: ["super_admin"] },
-        { href: "/internal/laporan", label: "Laporan", icon: FileText, roles: ["super_admin"] },
+        { href: "/internal/klien", label: { id: "Klien", en: "Clients" }, icon: Building2, roles: ["super_admin"] },
+        { href: "/internal/produk", label: { id: "Produk", en: "Products" }, icon: Package, roles: ["super_admin"] },
+        { href: "/internal/pengumuman", label: { id: "Pengumuman", en: "Announcements" }, icon: Megaphone, roles: ["super_admin"] },
+        { href: "/internal/laporan", label: { id: "Laporan", en: "Reports" }, icon: FileText, roles: ["super_admin"] },
       ],
     },
   ],
-  footer: [{ href: "/internal/pengaturan", label: "Pengaturan", icon: Settings }],
+  footer: [{ href: "/internal/pengaturan", label: { id: "Pengaturan", en: "Settings" }, icon: Settings }],
 };
 
 // Halaman awal tiap bagian hanya aktif bila alamatnya persis sama; menu lain juga aktif untuk sub-halamannya.

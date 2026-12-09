@@ -10,7 +10,7 @@ import { ListSkeleton } from "@/components/tickets/ticket-list";
 import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import { CLIENT_ROLE_LABEL, USER_STATUS_LABEL, type OrgUsersView } from "@/lib/admin";
-import { formatDateTime } from "@/lib/tickets";
+import { Time } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Pengguna" };
@@ -73,7 +73,7 @@ async function Content() {
                 {u.role === "admin" ? "Semua produk" : u.productIds.map((p) => productName.get(p)).filter(Boolean).join(", ") || "Belum ada akses produk"}
               </span>
               <span className="w-36 text-right text-xs text-fg-3">
-                {u.status === "active" && u.lastLoginAt ? `Masuk ${formatDateTime(u.lastLoginAt)}` : USER_STATUS_LABEL[u.status]}
+                {u.status === "active" && u.lastLoginAt ? <>Masuk <Time iso={u.lastLoginAt} /></> : USER_STATUS_LABEL[u.status]}
               </span>
               <UserDialog user={u} products={products} />
             </div>

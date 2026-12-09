@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/components/app/i18n";
 
 export const THEME_KEY = "hd-theme";
 
@@ -23,6 +24,7 @@ function subscribeTheme(onChange: () => void) {
 }
 
 export function ThemeToggle() {
+  const { d } = useI18n();
   const theme = React.useSyncExternalStore(subscribeTheme, currentTheme, () => null);
 
   const toggle = () => {
@@ -34,7 +36,7 @@ export function ThemeToggle() {
   };
 
   return (
-    <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label={theme === "dark" ? "Tema terang" : "Tema gelap"}>
+    <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label={theme === "dark" ? d.shell.themeLight : d.shell.themeDark}>
       {theme === "dark" ? <Sun /> : <Moon />}
     </Button>
   );

@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { PriorityIndicator, StatusBadge, TicketNo } from "@/components/app/ticket-bits";
 import type { Audience } from "@/lib/ticket-status";
-import { formatShortDate, qs, TYPE_LABEL, type ProductOption, type TicketList } from "@/lib/tickets";
+import { qs, TYPE_LABEL, type ProductOption, type TicketList } from "@/lib/tickets";
+import { Time } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
 
 export type ListParams = { view?: string; q?: string; product?: string; priority?: string; assigned?: string; page?: string };
@@ -136,7 +137,7 @@ export function TicketRows({
               {t.assignee && <Avatar name={t.assignee.name} size="md" />}
             </span>
           )}
-          <span className="hidden w-14 text-right text-xs text-fg-3 tabular md:inline">{formatShortDate(t.lastActivityAt)}</span>
+          <span className="hidden w-14 text-right text-xs text-fg-3 tabular md:inline"><Time iso={t.lastActivityAt} format="short" /></span>
         </Link>
       ))}
     </Card>
