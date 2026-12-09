@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 
 /** Kerangka halaman sebelum masuk (masuk, tautan masuk, undangan): kartu kecil di tengah layar. */
-export function AuthShell({ title, description, children }: { title: string; description?: React.ReactNode; children: React.ReactNode }) {
+export function AuthShell({ title, description, children }: { title: React.ReactNode; description?: React.ReactNode; children: React.ReactNode }) {
   return (
     <main className="grid min-h-dvh place-items-center bg-page p-4" data-density="comfortable">
       <Card className="flex w-full max-w-sm flex-col gap-6 p-6 shadow-md">

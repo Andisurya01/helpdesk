@@ -9,23 +9,7 @@ import { Field } from "@/components/ui/field";
 import { Banner } from "@/components/ui/feedback";
 import { DEV_LOGIN, MAGIC_LINK, PUBLIC_API_URL } from "@/lib/api";
 import { apiSend } from "@/lib/client-api";
-
-// Kode dari helpdesk-api (internal/auth) → pesan untuk pengguna.
-const ERRORS: Record<string, string> = {
-  not_registered: "Email ini belum terdaftar. Hubungi admin perusahaan Anda.",
-  email_unverified: "Email akun Google ini belum terverifikasi.",
-  inactive: "Akun Anda sudah dinonaktifkan. Hubungi admin perusahaan Anda.",
-  invite_expired: "Undangan Anda sudah kedaluwarsa. Minta admin mengirim undangan baru.",
-  org_locked: "Akses perusahaan Anda sedang ditangguhkan. Hubungi Tim Support.",
-  google_mismatch: "Email ini sudah terhubung dengan akun Google lain.",
-  invite_used: "Undangan ini sudah dipakai. Silakan masuk seperti biasa.",
-  link_invalid: "Tautan masuk sudah dipakai atau kedaluwarsa. Minta tautan baru di bawah.",
-  cancelled: "Proses masuk dibatalkan.",
-  state: "Halaman masuk sudah kedaluwarsa. Silakan coba lagi.",
-  expired: "Sesi Anda berakhir. Silakan masuk kembali.",
-  google_not_configured: "Masuk dengan Google belum diatur di server.",
-  failed: "Gagal masuk. Silakan coba lagi.",
-};
+import { useI18n } from "@/components/app/i18n";
 
 /** Hanya path di aplikasi ini (bukan situs lain). API juga memeriksa ulang. */
 function safeNext(v: string | null) {
@@ -33,6 +17,7 @@ function safeNext(v: string | null) {
 }
 
 export function LoginPanel() {
+  const { d } = useI18n();
   const params = useSearchParams();
   const error = params.get("error");
   const next = safeNext(params.get("next"));
@@ -42,7 +27,7 @@ export function LoginPanel() {
       {error && (
         <Banner variant="info" role="alert">
           <CircleAlert />
-          <span>{ERRORS[error] ?? ERRORS.failed}</span>
+          <span>{d.auth.errors[error] ?? d.auth.errors.failed}</span>
         </Banner>
       )}
 
@@ -52,13 +37,13 @@ export function LoginPanel() {
 
       {DEV_LOGIN && (
         <form method="get" action={`${PUBLIC_API_URL}/auth/dev/login`} className="flex flex-col gap-3 rounded-lg border border-dashed border-line-strong p-3">
-          <p className="text-xs text-fg-3">Mode pengembangan: masuk tanpa Google sebagai user yang sudah terdaftar.</p>
-          <Field label="Email" htmlFor="dev-email">
-            <Input id="dev-email" name="email" type="email" required placeholder="nama@perusahaan.co.id" />
+          <p className="text-xs text-fg-3">{d.auth.devMode}</p>
+          <Field label={d.users.email} htmlFor="dev-email">
+            <Input id="dev-email" name="email" type="email" required placeholder={d.auth.emailPlaceholder} />
           </Field>
           {next && <input type="hidden" name="next" value={next} />}
           <Button type="submit" className="w-full">
-            Masuk (dev)
+            {d.auth.devLogin}
           </Button>
         </form>
       )}
@@ -67,12 +52,13 @@ export function LoginPanel() {
 }
 
 export function GoogleButton({ next = "", variant = "primary" }: { next?: string; variant?: "primary" | "secondary" }) {
+  const { d } = useI18n();
   const q = next ? `?next=${encodeURIComponent(next)}` : "";
   return (
     <Button variant={variant} className="w-full" asChild>
       <a href={`${PUBLIC_API_URL}/auth/google/login${q}`}>
         <GoogleMark />
-        Masuk dengan Google
+        {d.auth.google}
       </a>
     </Button>
   );
@@ -83,6 +69,7 @@ export function GoogleButton({ next = "", variant = "primary" }: { next?: string
  * Jawaban selalu sama, terdaftar atau tidak, supaya form ini tidak bisa dipakai menebak email.
  */
 function MagicLinkForm({ next }: { next: string }) {
+  const { d } = useI18n();
   const [open, setOpen] = React.useState(false);
   const [state, setState] = React.useState<{ pending?: boolean; sentTo?: string; error?: string }>({});
 
@@ -90,7 +77,7 @@ function MagicLinkForm({ next }: { next: string }) {
     e.preventDefault();
     const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
     if (!email.includes("@")) {
-      setState({ error: "Isi email yang valid." });
+      setState({ error: d.auth.invalidEmail });
       return;
     }
     setState({ pending: true });
@@ -103,8 +90,7 @@ function MagicLinkForm({ next }: { next: string }) {
       <Banner variant="info">
         <MailCheck />
         <span>
-          Bila <span className="font-medium">{state.sentTo}</span> terdaftar, tautan masuk sudah dikirim ke email itu. Tautan berlaku 15
-          menit dan hanya bisa dipakai sekali.
+          {d.auth.linkSentBefore} <span className="font-medium">{state.sentTo}</span> {d.auth.linkSentAfter}
         </span>
       </Banner>
     );
@@ -112,17 +98,17 @@ function MagicLinkForm({ next }: { next: string }) {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="text-sm text-fg-2 underline underline-offset-4 hover:text-fg">
-        Tidak memakai akun Google? Masuk lewat email
+        {d.auth.noGoogle}
       </button>
     );
   }
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3 border-t border-line pt-4">
-      <Field label="Email" htmlFor="magic-email" error={state.error} help="Kami kirim tautan masuk sekali pakai ke email ini.">
+      <Field label={d.users.email} htmlFor="magic-email" error={state.error} help={d.auth.linkHelp}>
         <Input id="magic-email" name="email" type="email" autoComplete="email" autoFocus aria-invalid={state.error ? true : undefined} />
       </Field>
       <Button type="submit" className="w-full" disabled={state.pending}>
-        {state.pending ? "Mengirim…" : "Kirim tautan masuk"}
+        {state.pending ? d.ticket.sending : d.auth.sendLink}
       </Button>
     </form>
   );

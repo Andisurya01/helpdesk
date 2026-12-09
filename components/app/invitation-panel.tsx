@@ -4,6 +4,7 @@ import { AuthShell } from "@/components/app/auth-shell";
 import { GoogleButton } from "@/components/app/login-panel";
 import { Button } from "@/components/ui/button";
 import { PUBLIC_API_URL, SERVER_API_URL } from "@/lib/api";
+import { getGuestI18n } from "@/lib/i18n/server";
 
 type Invitation = {
   email: string;
@@ -22,38 +23,36 @@ async function loadInvitation(token: string): Promise<Invitation | null> {
   }
 }
 
-const CLOSED: Record<Exclude<Invitation["state"], "valid">, { title: string; text: string }> = {
-  accepted: { title: "Undangan sudah dipakai", text: "Akun Anda sudah aktif. Silakan masuk seperti biasa." },
-  expired: { title: "Undangan kedaluwarsa", text: "Minta admin perusahaan Anda mengirim undangan baru." },
-  revoked: { title: "Undangan tidak berlaku", text: "Undangan ini sudah diganti atau dibatalkan. Cek email undangan terbaru, atau hubungi admin Anda." },
-};
-
 /**
  * Halaman tujuan email undangan. Membuka halaman hanya membaca undangan; masuk terjadi saat tombol ditekan:
  * lewat Google (email harus sama), atau langsung lewat undangan ini (tautan di email sudah membuktikan pemilik email).
  */
 export async function InvitationPanel({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const token = (await searchParams).t ?? "";
-  const inv = await loadInvitation(token);
+  const [inv, { d }] = await Promise.all([loadInvitation(token), getGuestI18n()]);
+  const closed = {
+    accepted: { title: d.auth.inviteAccepted, text: d.auth.inviteAcceptedText },
+    expired: { title: d.auth.inviteExpired, text: d.auth.inviteExpiredText },
+    revoked: { title: d.auth.inviteRevoked, text: d.auth.inviteRevokedText },
+  };
 
   if (!inv || inv.state !== "valid") {
-    const c = inv && inv.state !== "valid" ? CLOSED[inv.state] : { title: "Undangan tidak ditemukan", text: "Tautan tidak lengkap atau salah. Buka lagi dari email undangan Anda." };
+    const c = inv && inv.state !== "valid" ? closed[inv.state] : { title: d.auth.inviteMissing, text: d.auth.inviteMissingText };
     return (
       <AuthShell title={c.title} description={c.text}>
         <Button asChild>
-          <Link href="/masuk">Ke halaman masuk</Link>
+          <Link href="/masuk">{d.auth.toLogin}</Link>
         </Button>
       </AuthShell>
     );
   }
 
-  const where = inv.organization ? `portal support ${inv.organization}` : "tim internal";
   return (
     <AuthShell
-      title={`Halo, ${inv.name}`}
+      title={d.auth.hello(inv.name)}
       description={
         <>
-          Anda diundang ke {where} sebagai <span className="font-medium text-fg">{inv.email}</span>.
+          {d.auth.invitedTo(inv.organization)} <span className="font-medium text-fg">{inv.email}</span>.
         </>
       }
     >
@@ -62,11 +61,11 @@ export async function InvitationPanel({ searchParams }: { searchParams: Promise<
           <input type="hidden" name="t" value={token} />
           <Button type="submit" variant="primary" className="w-full">
             <LogIn />
-            Terima undangan dan masuk
+            {d.auth.acceptInvite}
           </Button>
         </form>
         <GoogleButton variant="secondary" />
-        <p className="text-center text-xs text-fg-3">Dengan Google, pakai akun Google yang emailnya {inv.email}. Setelah ini, Anda bisa masuk dengan cara yang sama.</p>
+        <p className="text-center text-xs text-fg-3">{d.auth.googleHint(inv.email)}</p>
       </div>
     </AuthShell>
   );

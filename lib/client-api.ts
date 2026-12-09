@@ -1,5 +1,8 @@
 import { PUBLIC_API_URL } from "@/lib/api";
 
+/** Bahasa halaman (diisi I18nProvider) dikirim ke API supaya pesan error ikut bahasa ini, juga sebelum masuk. */
+const lang = () => (document.documentElement.lang === "en" ? "en" : "id");
+
 export type SendResult<T = unknown> =
   | { ok: true; data: T | null }
   | { ok: false; status: number; message: string; fields: Record<string, string> };
@@ -16,11 +19,11 @@ export async function apiSend<T = unknown>(path: string, body: unknown, method =
     res = await fetch(`${PUBLIC_API_URL}${path}`, {
       method,
       credentials: "include",
-      headers: form ? undefined : { "Content-Type": "application/json" },
+      headers: form ? { "Accept-Language": lang() } : { "Content-Type": "application/json", "Accept-Language": lang() },
       body: form ? body : JSON.stringify(body ?? {}),
     });
   } catch {
-    return { ok: false, status: 0, message: "Tidak bisa terhubung ke server. Periksa koneksi Anda.", fields: {} };
+    return { ok: false, status: 0, message: lang() === "en" ? "Can't reach the server. Check your connection." : "Tidak bisa terhubung ke server. Periksa koneksi Anda.", fields: {} };
   }
   if (res.status === 401) {
     // Muat ulang penuh supaya data sesi lama di memori browser ikut hilang.
@@ -35,7 +38,7 @@ export async function apiSend<T = unknown>(path: string, body: unknown, method =
   return {
     ok: false,
     status: res.status,
-    message: err?.message ?? `Permintaan gagal (${res.status})`,
+    message: err?.message ?? (lang() === "en" ? `Request failed (${res.status})` : `Permintaan gagal (${res.status})`),
     fields: err?.fields ?? {},
   };
 }

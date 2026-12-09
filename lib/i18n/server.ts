@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { DICTS, asLocale, type Text } from "@/lib/i18n/dict";
+import { DICTS, LOCALE_COOKIE, asLocale, type Text } from "@/lib/i18n/dict";
 import { DEFAULT_TZ, makeFormat } from "@/lib/i18n/format";
 import { getCurrentUser } from "@/lib/session";
 
@@ -13,6 +13,6 @@ export async function getI18n() {
 
 /** Untuk halaman sebelum masuk: bahasa terakhir yang dipakai di browser ini. */
 export async function getGuestI18n() {
-  const locale = asLocale((await cookies()).get("hd_locale")?.value);
+  const locale = asLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   return { locale, d: DICTS[locale], fmt: makeFormat(locale, DEFAULT_TZ), tr: (t: Text) => t[locale] };
 }

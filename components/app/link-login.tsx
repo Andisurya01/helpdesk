@@ -5,12 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PUBLIC_API_URL } from "@/lib/api";
+import { useI18n } from "@/components/app/i18n";
 
 /**
  * Halaman tujuan tautan di email magic link. Token baru dipakai saat tombol ditekan (form POST ke API),
  * bukan saat halaman dibuka, supaya pemindai tautan di aplikasi email tidak menghabiskannya.
  */
 export function LinkLogin() {
+  const { d } = useI18n();
   const params = useSearchParams();
   const token = params.get("t");
   const next = params.get("next");
@@ -18,9 +20,9 @@ export function LinkLogin() {
   if (!token) {
     return (
       <div className="flex flex-col gap-3 text-center text-sm">
-        <p>Tautan ini tidak lengkap. Buka lagi dari email Anda, atau minta tautan baru.</p>
+        <p>{d.auth.linkIncomplete}</p>
         <Button asChild>
-          <Link href="/masuk">Ke halaman masuk</Link>
+          <Link href="/masuk">{d.auth.toLogin}</Link>
         </Button>
       </div>
     );
@@ -31,7 +33,7 @@ export function LinkLogin() {
       {next && <input type="hidden" name="next" value={next} />}
       <Button type="submit" variant="primary" className="w-full">
         <LogIn />
-        Lanjutkan masuk
+        {d.auth.continueLogin}
       </Button>
     </form>
   );
