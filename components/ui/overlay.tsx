@@ -1,9 +1,14 @@
 "use client";
 
-// Komponen tingkat 3 (melayang) dan 4 (modal): Tooltip, DropdownMenu, Dialog, Sheet.
+// Komponen tingkat 3 (melayang) dan 4 (modal): Tooltip, DropdownMenu, Popover, Dialog, Sheet.
 
 import * as React from "react";
-import { Dialog as DialogPrimitive, DropdownMenu as MenuPrimitive, Tooltip as TooltipPrimitive } from "radix-ui";
+import {
+  Dialog as DialogPrimitive,
+  DropdownMenu as MenuPrimitive,
+  Popover as PopoverPrimitive,
+  Tooltip as TooltipPrimitive,
+} from "radix-ui";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -85,6 +90,24 @@ export function DropdownMenuSeparator({ className, ...props }: React.ComponentPr
 }
 
 /* ---------- Dialog dan Sheet ---------- */
+
+/* ---------- Popover ---------- */
+
+export const Popover = PopoverPrimitive.Root;
+export const PopoverTrigger = PopoverPrimitive.Trigger;
+
+export function PopoverContent({
+  className,
+  sideOffset = 6,
+  align = "end",
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content sideOffset={sideOffset} align={align} className={cn(floating, "outline-none", className)} {...props} />
+    </PopoverPrimitive.Portal>
+  );
+}
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;

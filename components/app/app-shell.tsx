@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { Bell, ChevronRight, Languages, LogOut, PanelLeft, PanelLeftClose, PanelLeftOpen, Search, Shield } from "lucide-react";
+import { ChevronRight, Languages, LogOut, PanelLeft, PanelLeftClose, PanelLeftOpen, Search, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
@@ -21,6 +21,7 @@ import {
   TooltipProvider,
 } from "@/components/ui/overlay";
 import { ThemeToggle } from "@/components/app/theme";
+import { NotificationBell } from "@/components/app/notification-bell";
 import { activeHref, fallbackLabel, internalNav, portalNav, type NavConfig, type NavItem } from "@/lib/nav";
 import { setStoredValue, useMediaQuery, useStoredValue } from "@/lib/use-browser-state";
 import { cn } from "@/lib/utils";
@@ -124,9 +125,7 @@ export function AppShell({ variant, role, identity, user, children }: AppShellPr
               <Kbd className="ml-auto hidden sm:inline-flex">Ctrl K</Kbd>
             </button>
             <ThemeToggle />
-            <Button variant="ghost" size="icon-sm" aria-label="Notifikasi">
-              <Bell />
-            </Button>
+            <NotificationBell allHref={variant === "portal" ? "/notifikasi" : "/internal/notifikasi"} />
             <DropdownMenu>
               <DropdownMenuTrigger className="rounded-full focus-visible:shadow-ring" aria-label="Menu akun">
                 <Avatar name={user.name} src={user.avatarUrl} />
