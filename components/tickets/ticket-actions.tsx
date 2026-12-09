@@ -12,6 +12,7 @@ import { Segmented } from "@/components/ui/tabs";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/overlay";
 import { apiSend, withFiles } from "@/lib/client-api";
 import { AttachmentPicker, useAttachments } from "@/components/tickets/attachments";
+import { useMentions } from "@/components/tickets/mentions";
 import { PRIORITIES, PRIORITY_LABEL, statusDisplay, type Priority, type TicketStatus } from "@/lib/ticket-status";
 import { CANCEL_REASON_LABEL, type Option, type TicketPermissions } from "@/lib/tickets";
 
@@ -42,18 +43,31 @@ function useMutation() {
 
 // ---------- kolom balas ----------
 
-export function ReplyComposer({ ticketNo, canInternal }: { ticketNo: string; canInternal: boolean }) {
+export function ReplyComposer({
+  ticketNo,
+  canInternal,
+  people = [],
+}: {
+  ticketNo: string;
+  canInternal: boolean;
+  /** Anggota tim yang bisa di-mention di catatan internal (yang boleh melihat tiket ini). */
+  people?: Option[];
+}) {
   const [mode, setMode] = React.useState<"public" | "internal">("public");
   const [body, setBody] = React.useState("");
   const { run, pending, error, fields } = useMutation();
   const attachments = useAttachments();
   const internal = mode === "internal";
   const canSend = body.trim() !== "" || attachments.files.length > 0;
+  const mention = useMentions({ people, value: body, setValue: setBody, enabled: internal && people.length > 0 });
+  const { onMentionKey, ...mentionProps } = mention.textareaProps;
 
   async function submit() {
-    if (await run(path(ticketNo, "/messages"), withFiles({ body, internal }, attachments.files))) {
+    const mentions = internal ? mention.mentions() : [];
+    if (await run(path(ticketNo, "/messages"), withFiles({ body, internal, mentions }, attachments.files))) {
       setBody("");
       attachments.clear();
+      mention.reset();
     }
   }
 
@@ -72,17 +86,31 @@ export function ReplyComposer({ ticketNo, canInternal }: { ticketNo: string; can
           />
         )}
         <Textarea
+          {...mentionProps}
           aria-label={internal ? "Catatan internal" : "Balasan"}
-          placeholder={internal ? "Hanya terlihat tim internal" : canInternal ? "Klien melihat balasan ini atas nama Tim Support" : "Tulis balasan"}
+          placeholder={
+            internal
+              ? people.length > 0
+                ? "Hanya terlihat tim internal. Ketik @ untuk menyebut anggota tim"
+                : "Hanya terlihat tim internal"
+              : canInternal
+                ? "Klien melihat balasan ini atas nama Tim Support"
+                : "Tulis balasan"
+          }
           value={body}
-          onChange={(e) => setBody(e.target.value)}
+          onChange={(e) => {
+            setBody(e.target.value);
+            mentionProps.onSelect(e);
+          }}
           onKeyDown={(e) => {
+            if (onMentionKey(e)) return;
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && canSend) void submit();
           }}
           onPaste={attachments.onPaste}
           aria-invalid={!!fields.body || undefined}
           rows={4}
         />
+        {mention.list}
         <AttachmentPicker state={attachments} compact serverError={fields.files} />
         <div className="flex flex-wrap items-center gap-2">
           {(fields.body || error) && (

@@ -48,7 +48,11 @@ async function Detail({ params, searchParams }: Props) {
         <div className="flex min-w-0 flex-col gap-4">
           <ReportCard t={t} />
           <Timeline t={t} audience="internal" />
-          {t.permissions.reply && <ReplyComposer ticketNo={t.ticketNo} canInternal={t.permissions.internalNote} />}
+          {t.permissions.reply && <ReplyComposer
+              ticketNo={t.ticketNo}
+              canInternal={t.permissions.internalNote}
+              people={assignees.items.filter((a) => a.id !== me.user.id)}
+            />}
         </div>
         <div className="flex flex-col gap-4 lg:sticky lg:top-4">
           <InternalProperties

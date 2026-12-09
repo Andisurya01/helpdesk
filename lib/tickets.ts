@@ -94,6 +94,8 @@ export type TicketMessage = {
   author: Person | null;
   createdAt: string;
   attachments: Attachment[];
+  /** Hanya pada catatan internal: siapa yang di-mention. */
+  mentions?: Option[];
 };
 
 export type TicketEvent = {

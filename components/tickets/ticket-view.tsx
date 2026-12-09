@@ -14,6 +14,7 @@ import {
   type TicketMessage,
 } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
+import { MentionText } from "@/components/tickets/mentions";
 import { AttachmentList } from "@/components/tickets/attachments";
 
 export function TicketHeader({ t, audience }: { t: TicketDetail; audience: Audience }) {
@@ -120,7 +121,11 @@ function MessageBubble({ m }: { m: TicketMessage }) {
         )}
         <span className="ml-auto text-xs text-fg-3">{formatDateTime(m.createdAt)}</span>
       </div>
-      {m.body && <p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>}
+      {m.body && (
+        <p className="whitespace-pre-wrap break-words text-sm">
+          <MentionText body={m.body} names={(m.mentions ?? []).map((p) => p.name)} />
+        </p>
+      )}
       <AttachmentList items={m.attachments ?? []} />
     </div>
   );
