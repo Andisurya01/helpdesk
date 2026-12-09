@@ -61,6 +61,31 @@ export type TicketCounts = {
   urgent: number;
 };
 
+export type Attachment = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  width: number | null;
+  height: number | null;
+  /** URL unduhan bertanda tangan dari API, berlaku 1 jam. */
+  url: string;
+};
+
+/** Batas lampiran, sama dengan bawaan helpdesk-api (MAX_UPLOAD_MB, 5 file sekali kirim). Server tetap yang memutuskan. */
+export const MAX_FILES = 5;
+export const MAX_FILE_MB = 20;
+export const ACCEPTED_EXT = [
+  ".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mov", ".pdf",
+  ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".log", ".csv", ".zip",
+];
+
+export function formatBytes(n: number) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
+}
+
 export type TicketMessage = {
   id: string;
   kind: "message" | "system" | "auto_reply" | "git";
@@ -68,6 +93,7 @@ export type TicketMessage = {
   body: string;
   author: Person | null;
   createdAt: string;
+  attachments: Attachment[];
 };
 
 export type TicketEvent = {
@@ -100,6 +126,7 @@ export type TicketDetail = TicketSummary & {
   closeReason: string | null;
   resolvedAt: string | null;
   waitingSince: string | null;
+  attachments: Attachment[];
   messages: TicketMessage[];
   events: TicketEvent[];
   permissions: TicketPermissions;

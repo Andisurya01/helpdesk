@@ -10,7 +10,8 @@ import { NativeSelect, Textarea } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Segmented } from "@/components/ui/tabs";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/overlay";
-import { apiSend } from "@/lib/client-api";
+import { apiSend, withFiles } from "@/lib/client-api";
+import { AttachmentPicker, useAttachments } from "@/components/tickets/attachments";
 import { PRIORITIES, PRIORITY_LABEL, statusDisplay, type Priority, type TicketStatus } from "@/lib/ticket-status";
 import { CANCEL_REASON_LABEL, type Option, type TicketPermissions } from "@/lib/tickets";
 
@@ -30,7 +31,7 @@ function useMutation() {
     setPending(false);
     if (!res.ok) {
       setFields(res.fields);
-      setError(res.fields.body || res.fields.note ? "" : res.message);
+      setError(res.fields.body || res.fields.note || res.fields.files ? "" : res.message);
       return false;
     }
     router.refresh();
@@ -45,10 +46,15 @@ export function ReplyComposer({ ticketNo, canInternal }: { ticketNo: string; can
   const [mode, setMode] = React.useState<"public" | "internal">("public");
   const [body, setBody] = React.useState("");
   const { run, pending, error, fields } = useMutation();
+  const attachments = useAttachments();
   const internal = mode === "internal";
+  const canSend = body.trim() !== "" || attachments.files.length > 0;
 
   async function submit() {
-    if (await run(path(ticketNo, "/messages"), { body, internal })) setBody("");
+    if (await run(path(ticketNo, "/messages"), withFiles({ body, internal }, attachments.files))) {
+      setBody("");
+      attachments.clear();
+    }
   }
 
   return (
@@ -71,19 +77,21 @@ export function ReplyComposer({ ticketNo, canInternal }: { ticketNo: string; can
           value={body}
           onChange={(e) => setBody(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && body.trim()) void submit();
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && canSend) void submit();
           }}
+          onPaste={attachments.onPaste}
           aria-invalid={!!fields.body || undefined}
           rows={4}
         />
+        <AttachmentPicker state={attachments} compact serverError={fields.files} />
         <div className="flex flex-wrap items-center gap-2">
           {(fields.body || error) && (
             <p role="alert" className="text-xs text-fg">
               {fields.body || error}
             </p>
           )}
-          <span className="ml-auto hidden text-xs text-fg-3 sm:inline">Ctrl+Enter untuk kirim</span>
-          <Button variant="primary" onClick={submit} disabled={pending || !body.trim()}>
+          <span className="ml-auto hidden text-xs text-fg-3 sm:inline">Tempel screenshot dengan Ctrl+V · Ctrl+Enter untuk kirim</span>
+          <Button variant="primary" onClick={submit} disabled={pending || !canSend}>
             {internal ? <Lock /> : <Send />}
             {pending ? "Mengirim…" : internal ? "Simpan catatan" : "Kirim"}
           </Button>

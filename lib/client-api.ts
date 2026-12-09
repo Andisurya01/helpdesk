@@ -11,11 +11,13 @@ export type SendResult<T = unknown> =
 export async function apiSend<T = unknown>(path: string, body: unknown, method = "POST"): Promise<SendResult<T>> {
   let res: Response;
   try {
+    // FormData (ada lampiran): browser mengisi Content-Type multipart beserta boundary-nya sendiri.
+    const form = body instanceof FormData;
     res = await fetch(`${PUBLIC_API_URL}${path}`, {
       method,
       credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body ?? {}),
+      headers: form ? undefined : { "Content-Type": "application/json" },
+      body: form ? body : JSON.stringify(body ?? {}),
     });
   } catch {
     return { ok: false, status: 0, message: "Tidak bisa terhubung ke server. Periksa koneksi Anda.", fields: {} };
@@ -36,6 +38,15 @@ export async function apiSend<T = unknown>(path: string, body: unknown, method =
     message: err?.message ?? `Permintaan gagal (${res.status})`,
     fields: err?.fields ?? {},
   };
+}
+
+/** Data + lampiran → multipart (kolom "data" berisi JSON, "files" berisi file). Tanpa lampiran tetap JSON biasa. */
+export function withFiles(data: unknown, files: File[]): unknown {
+  if (files.length === 0) return data;
+  const f = new FormData();
+  f.set("data", JSON.stringify(data));
+  for (const file of files) f.append("files", file, file.name);
+  return f;
 }
 
 function safeJson(text: string): unknown {

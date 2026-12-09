@@ -14,6 +14,7 @@ import {
   type TicketMessage,
 } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
+import { AttachmentList } from "@/components/tickets/attachments";
 
 export function TicketHeader({ t, audience }: { t: TicketDetail; audience: Audience }) {
   return (
@@ -44,6 +45,7 @@ export function ReportCard({ t }: { t: TicketDetail }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-4 text-sm">
         <p className="whitespace-pre-wrap break-words">{t.description}</p>
+        <AttachmentList items={t.attachments} />
         {(t.steps || t.expected || t.actual) && (
           <dl className="grid gap-3 border-t border-line pt-3 sm:grid-cols-3">
             {t.steps && <Detail label="Langkah" value={t.steps} />}
@@ -118,7 +120,8 @@ function MessageBubble({ m }: { m: TicketMessage }) {
         )}
         <span className="ml-auto text-xs text-fg-3">{formatDateTime(m.createdAt)}</span>
       </div>
-      <p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>
+      {m.body && <p className="whitespace-pre-wrap break-words text-sm">{m.body}</p>}
+      <AttachmentList items={m.attachments ?? []} />
     </div>
   );
 }

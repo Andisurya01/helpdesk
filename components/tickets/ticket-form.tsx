@@ -8,7 +8,8 @@ import { Banner } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { apiSend } from "@/lib/client-api";
+import { apiSend, withFiles } from "@/lib/client-api";
+import { AttachmentPicker, useAttachments } from "@/components/tickets/attachments";
 import { PRIORITIES, PRIORITY_LABEL, type Priority } from "@/lib/ticket-status";
 import { PRIORITY_HINT, TICKET_TYPES, TYPE_HINT, TYPE_LABEL, type ProductOption, type TicketType } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
   const [message, setMessage] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const multiOrg = new Set(products.map((p) => p.orgCode)).size > 1;
+  const attachments = useAttachments();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -32,7 +34,7 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
     const text = (k: string) => String(f.get(k) ?? "");
     setPending(true);
     setMessage("");
-    const res = await apiSend<{ ticketNo: string }>("/tickets", {
+    const data = {
       clientProductId: productId,
       type,
       priority,
@@ -44,7 +46,8 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
       expected: text("expected"),
       actual: text("actual"),
       clientInfo: browserInfo(),
-    });
+    };
+    const res = await apiSend<{ ticketNo: string }>("/tickets", withFiles(data, attachments.files));
     if (res.ok && res.data) {
       router.push(`${detailBase}/${res.data.ticketNo}?baru=1`);
       return;
@@ -70,7 +73,7 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} onPaste={attachments.onPaste} noValidate className="flex flex-col gap-4">
       <Card>
         <CardHeader>
           <CardTitle>Produk dan jenis</CardTitle>
@@ -148,6 +151,15 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
 
       <Card>
         <CardHeader>
+          <CardTitle>Lampiran (opsional)</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <AttachmentPicker state={attachments} serverError={err("files")} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Prioritas</CardTitle>
         </CardHeader>
         <CardContent>
@@ -171,8 +183,7 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
             {message}
           </p>
         )}
-        <span className="ml-auto text-xs text-fg-3">Lampiran menyusul di versi berikutnya.</span>
-        <Button type="submit" variant="primary" disabled={pending}>
+        <Button type="submit" variant="primary" disabled={pending} className="ml-auto">
           <Send />
           {pending ? "Mengirim…" : "Kirim laporan"}
         </Button>
