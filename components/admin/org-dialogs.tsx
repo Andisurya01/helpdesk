@@ -19,7 +19,6 @@ import { useSubmit } from "@/components/admin/use-submit";
 import { InviteNotice } from "@/components/admin/invite-notice";
 import { useI18n } from "@/components/app/i18n";
 import {
-  PRODUCT_KIND_LABEL,
   type ClientProduct,
   type ClientRole,
   type OrgDetail,
@@ -46,6 +45,8 @@ export function ClientProductDialog({
   available?: OrgDetail["availableProducts"];
   cp?: ClientProduct;
 }) {
+  const { d } = useI18n();
+  const x = d.internal;
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState(cp ? cp.status === "active" : true);
   const { submit, pending, fields, message, control, reset } = useSubmit();
@@ -79,61 +80,61 @@ export function ClientProductDialog({
     >
       <DialogTrigger asChild>
         {editing ? (
-          <Button size="icon-sm" variant="ghost" aria-label={`Ubah ${cp.productName}`}>
+          <Button size="icon-sm" variant="ghost" aria-label={d.users.edit(cp.productName)}>
             <Pencil />
           </Button>
         ) : (
           <Button size="sm" disabled={!available?.length}>
             <Plus />
-            Pasang produk
+            {x.installProduct}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} noValidate>
           <DialogBody>
-            <DialogTitle>{editing ? cp.productName : "Pasang produk"}</DialogTitle>
-            <DialogDescription>Produk yang dipasang bisa dipilih klien saat melapor.</DialogDescription>
+            <DialogTitle>{editing ? cp.productName : x.installProduct}</DialogTitle>
+            <DialogDescription>{x.installProductHint}</DialogDescription>
             <FormMessage text={message} />
             {!editing && (
-              <Field label="Produk" htmlFor="productId" error={fields.productId}>
+              <Field label={d.ticket.product} htmlFor="productId" error={fields.productId}>
                 <NativeSelect {...control("productId")} name="productId" defaultValue="">
-                  <option value="">Pilih produk</option>
+                  <option value="">{d.ticket.chooseProduct}</option>
                   {available?.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} · {PRODUCT_KIND_LABEL[p.kind]}
+                      {p.name} · {x.productKind[p.kind]}
                     </option>
                   ))}
                 </NativeSelect>
               </Field>
             )}
-            <Field label="URL production" htmlFor="productionUrl" optional error={fields.productionUrl}>
+            <Field label={x.productionUrl} htmlFor="productionUrl" optional error={fields.productionUrl}>
               <Input {...control("productionUrl")} name="productionUrl" type="url" defaultValue={cp?.productionUrl ?? ""} placeholder="https://" />
             </Field>
-            <Field label="URL staging" htmlFor="stagingUrl" optional error={fields.stagingUrl}>
+            <Field label={x.stagingUrl} htmlFor="stagingUrl" optional error={fields.stagingUrl}>
               <Input {...control("stagingUrl")} name="stagingUrl" type="url" defaultValue={cp?.stagingUrl ?? ""} placeholder="https://" />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Versi terpasang" htmlFor="installedVersion" optional error={fields.installedVersion}>
+              <Field label={x.installedVersion} htmlFor="installedVersion" optional error={fields.installedVersion}>
                 <Input {...control("installedVersion")} name="installedVersion" defaultValue={cp?.installedVersion ?? ""} placeholder="1.0.0" />
               </Field>
-              <Field label="Tanggal go-live" htmlFor="goLiveDate" optional error={fields.goLiveDate}>
+              <Field label={x.goLive} htmlFor="goLiveDate" optional error={fields.goLiveDate}>
                 <Input {...control("goLiveDate")} name="goLiveDate" type="date" defaultValue={cp?.goLiveDate ?? ""} />
               </Field>
             </div>
             {editing && (
               <div className="flex items-center gap-2">
                 <Switch id="cp-active" checked={active} onCheckedChange={setActive} />
-                <Label htmlFor="cp-active">Aktif (bisa dipilih saat melapor)</Label>
+                <Label htmlFor="cp-active">{x.cpActive}</Label>
               </div>
             )}
           </DialogBody>
           <DialogFooter>
             <Button type="button" onClick={() => setOpen(false)}>
-              Batal
+              {d.common.cancel}
             </Button>
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Menyimpan…" : editing ? "Simpan" : "Pasang"}
+              {pending ? d.common.saving : editing ? d.common.save : x.install}
             </Button>
           </DialogFooter>
         </form>

@@ -8,13 +8,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { useSubmit } from "@/components/admin/use-submit";
-import { ORG_STATUS_HINT, ORG_STATUS_LABEL, parseDomains, type OrgDetail, type OrgStatus } from "@/lib/admin";
+import { parseDomains, type OrgDetail, type OrgStatus } from "@/lib/admin";
+import { useI18n } from "@/components/app/i18n";
 
 /** Form PT. Mode buat: sekaligus Admin Klien pertama (opsional). Mode ubah: termasuk status PT. */
 export function OrgForm({ org }: { org?: OrgDetail }) {
   const router = useRouter();
   const editing = !!org;
   const { submit, pending, fields, message, control } = useSubmit();
+  const { d } = useI18n();
+  const x = d.internal;
   const [status, setStatus] = React.useState<OrgStatus>(org?.status ?? "active");
   const [saved, setSaved] = React.useState(false);
 
@@ -48,14 +51,14 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <Card>
         <CardHeader>
-          <CardTitle>Data PT</CardTitle>
+          <CardTitle>{x.orgData}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-[160px_1fr]">
           <Field
-            label="Kode"
+            label={x.code}
             htmlFor="code"
             error={fields.code}
-            help={org?.codeLocked ? "Terkunci: sudah dipakai di nomor tiket." : "Dipakai di nomor tiket, mis. PTA-0001."}
+            help={org?.codeLocked ? x.codeLocked : x.codeHelp}
           >
             <div className="relative">
               <Input
@@ -70,39 +73,39 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
               {org?.codeLocked && <Lock className="absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-fg-3" />}
             </div>
           </Field>
-          <Field label="Nama PT" htmlFor="name" error={fields.name}>
+          <Field label={x.orgName} htmlFor="name" error={fields.name}>
             <Input {...control("name")} name="name" defaultValue={org?.name} placeholder="PT Andalan Abadi" />
           </Field>
-          <Field label="Batas akun" htmlFor="maxUsers" optional error={fields.maxUsers} help="Kosong = tanpa batas. Akun nonaktif tidak dihitung.">
+          <Field label={x.maxUsers} htmlFor="maxUsers" optional error={fields.maxUsers} help={x.maxUsersHelp}>
             <Input {...control("maxUsers")} name="maxUsers" type="number" min={1} defaultValue={org?.maxUsers ?? ""} />
           </Field>
           <Field
-            label="Domain email yang diizinkan"
+            label={x.domains}
             htmlFor="allowedEmailDomains"
             optional
             error={fields.allowedEmailDomains}
-            help="Pisahkan dengan koma, mis. andalan.co.id. Kosong = semua domain boleh."
+            help={x.domainsHelp}
           >
             <Input {...control("allowedEmailDomains")} name="allowedEmailDomains" defaultValue={org?.allowedEmailDomains.join(", ")} />
           </Field>
-          <Field label="Email kantor" htmlFor="email" optional error={fields.email}>
+          <Field label={x.officeEmail} htmlFor="email" optional error={fields.email}>
             <Input {...control("email")} name="email" type="email" defaultValue={org?.email ?? ""} />
           </Field>
-          <Field label="Telepon" htmlFor="phone" optional error={fields.phone}>
+          <Field label={x.phone} htmlFor="phone" optional error={fields.phone}>
             <Input {...control("phone")} name="phone" defaultValue={org?.phone ?? ""} />
           </Field>
-          <Field label="Alamat" htmlFor="address" optional className="sm:col-span-2">
+          <Field label={x.address} htmlFor="address" optional className="sm:col-span-2">
             <Textarea id="address" name="address" rows={2} defaultValue={org?.address ?? ""} />
           </Field>
-          <Field label="Catatan internal" htmlFor="notes" optional className="sm:col-span-2" help="Tidak terlihat klien.">
+          <Field label={x.notes} htmlFor="notes" optional className="sm:col-span-2" help={x.notesHelp}>
             <Textarea id="notes" name="notes" rows={2} defaultValue={org?.notes ?? ""} />
           </Field>
           {editing && (
-            <Field label="Status" htmlFor="status" error={fields.status} help={ORG_STATUS_HINT[status]} className="sm:col-span-2">
+            <Field label={x.status} htmlFor="status" error={fields.status} help={x.orgStatusHint[status]} className="sm:col-span-2">
               <NativeSelect {...control("status")} value={status} onChange={(e) => setStatus(e.target.value as OrgStatus)} className="sm:w-60">
-                {(Object.keys(ORG_STATUS_LABEL) as OrgStatus[]).map((s) => (
+                {(["active", "locked", "inactive"] as OrgStatus[]).map((s) => (
                   <option key={s} value={s}>
-                    {ORG_STATUS_LABEL[s]}
+                    {x.orgStatus[s]}
                   </option>
                 ))}
               </NativeSelect>
@@ -114,16 +117,16 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
       {!editing && (
         <Card>
           <CardHeader>
-            <CardTitle>Admin Klien pertama</CardTitle>
+            <CardTitle>{x.firstAdmin}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <p className="text-sm text-fg-2 sm:col-span-2">
-              Opsional, bisa ditambahkan nanti. Admin masuk dengan akun Google yang memakai email ini.
+              {x.firstAdminHint}
             </p>
-            <Field label="Nama" htmlFor="firstAdmin-name" error={fields["firstAdmin.name"]}>
+            <Field label={d.users.name} htmlFor="firstAdmin-name" error={fields["firstAdmin.name"]}>
               <Input {...control("firstAdmin.name")} name="adminName" />
             </Field>
-            <Field label="Email" htmlFor="firstAdmin-email" error={fields["firstAdmin.email"]}>
+            <Field label={d.users.email} htmlFor="firstAdmin-email" error={fields["firstAdmin.email"]}>
               <Input {...control("firstAdmin.email")} name="adminEmail" type="email" />
             </Field>
             {fields["firstAdmin.form"] && <p className="text-xs sm:col-span-2">{fields["firstAdmin.form"]}</p>}
@@ -137,10 +140,10 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
             {message}
           </p>
         )}
-        {saved && !pending && <span className="text-sm text-fg-2">Tersimpan.</span>}
+        {saved && !pending && <span className="text-sm text-fg-2">{d.common.saved}</span>}
         <Button type="submit" variant="primary" disabled={pending}>
           <Save />
-          {pending ? "Menyimpan…" : editing ? "Simpan perubahan" : "Buat PT"}
+          {pending ? d.common.saving : editing ? x.saveChanges : x.createOrg}
         </Button>
       </div>
     </form>

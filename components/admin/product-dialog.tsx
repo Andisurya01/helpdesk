@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/overlay";
 import { useSubmit } from "@/components/admin/use-submit";
 import type { OrgSummary, Product, ProductKind } from "@/lib/admin";
+import { useI18n } from "@/components/app/i18n";
 
 const slugify = (s: string) =>
   s
@@ -35,6 +36,8 @@ export function ProductDialog({ product, orgs }: { product?: Product; orgs: OrgS
   const [slugTouched, setSlugTouched] = React.useState(editing);
   const [archived, setArchived] = React.useState(product?.archived ?? false);
   const { submit, pending, fields, message, control, reset } = useSubmit();
+  const { d } = useI18n();
+  const x = d.internal;
 
   function onOpenChange(o: boolean) {
     setOpen(o);
@@ -67,22 +70,22 @@ export function ProductDialog({ product, orgs }: { product?: Product; orgs: OrgS
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button size="icon-sm" variant="ghost" aria-label={`Ubah ${product.name}`}>
+          <Button size="icon-sm" variant="ghost" aria-label={d.users.edit(product.name)}>
             <Pencil />
           </Button>
         ) : (
           <Button variant="primary">
             <Plus />
-            Tambah produk
+            {x.addProduct}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} noValidate>
           <DialogBody>
-            <DialogTitle>{editing ? product.name : "Tambah produk"}</DialogTitle>
+            <DialogTitle>{editing ? product.name : x.addProduct}</DialogTitle>
             <DialogDescription>
-              {editing ? "Jenis dan pemilik produk tidak bisa diubah." : "Setelah dibuat, pasang produk ke PT di halaman Klien."}
+              {editing ? x.editProductHint : x.addProductHint}
             </DialogDescription>
             {message && (
               <p role="alert" className="rounded-md border border-line-strong bg-sunken px-3 py-2 text-sm">
@@ -91,25 +94,25 @@ export function ProductDialog({ product, orgs }: { product?: Product; orgs: OrgS
             )}
             {!editing && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Jenis</span>
+                <span className="text-sm font-medium">{x.kind}</span>
                 <Segmented
-                  aria-label="Jenis produk"
+                  aria-label={x.kindLabel}
                   value={kind}
                   onValueChange={setKind}
                   options={[
-                    { value: "own", label: "Produk sendiri" },
-                    { value: "custom", label: "Custom untuk satu PT" },
+                    { value: "own", label: x.kindOwn },
+                    { value: "custom", label: x.kindCustom },
                   ]}
                 />
                 <p className="text-xs text-fg-3">
-                  {kind === "own" ? "Bisa dipasang di banyak PT, mis. aplikasi kasir." : "Dibuat khusus untuk satu PT dan hanya bisa dipasang di PT itu."}
+                  {kind === "own" ? x.kindOwnHint : x.kindCustomHint}
                 </p>
               </div>
             )}
             {!editing && kind === "custom" && (
-              <Field label="PT pemilik" htmlFor="ownerOrganizationId" error={fields.ownerOrganizationId}>
+              <Field label={x.ownerOrg} htmlFor="ownerOrganizationId" error={fields.ownerOrganizationId}>
                 <NativeSelect {...control("ownerOrganizationId")} name="ownerOrganizationId" defaultValue="">
-                  <option value="">Pilih PT</option>
+                  <option value="">{x.chooseOrg}</option>
                   {orgs.map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.code} · {o.name}
@@ -118,10 +121,10 @@ export function ProductDialog({ product, orgs }: { product?: Product; orgs: OrgS
                 </NativeSelect>
               </Field>
             )}
-            <Field label="Nama produk" htmlFor="name" error={fields.name}>
-              <Input {...control("name")} value={name} onChange={(e) => setName(e.target.value)} placeholder="Aplikasi Kasir" />
+            <Field label={x.productName} htmlFor="name" error={fields.name}>
+              <Input {...control("name")} value={name} onChange={(e) => setName(e.target.value)} placeholder={x.productPlaceholder} />
             </Field>
-            <Field label="Slug" htmlFor="slug" error={fields.slug} help="Pengenal unik di alamat dan widget. Terisi otomatis dari nama.">
+            <Field label="Slug" htmlFor="slug" error={fields.slug} help={x.slugHelp}>
               <Input
                 {...control("slug")}
                 value={slugTouched ? slug : slugify(name)}
@@ -132,23 +135,23 @@ export function ProductDialog({ product, orgs }: { product?: Product; orgs: OrgS
                 className="font-mono"
               />
             </Field>
-            <Field label="Deskripsi" htmlFor="description" optional error={fields.description}>
+            <Field label={x.description} htmlFor="description" optional error={fields.description}>
               <Textarea {...control("description")} name="description" rows={3} defaultValue={product?.description ?? ""} />
             </Field>
             {editing && (
               <div className="flex items-center gap-2">
                 <Switch id="archived" checked={archived} onCheckedChange={setArchived} />
-                <Label htmlFor="archived">Arsipkan</Label>
-                <span className="text-xs text-fg-3">Tidak bisa dipasang ke PT baru. PT yang sudah memakai tidak terpengaruh.</span>
+                <Label htmlFor="archived">{x.archive}</Label>
+                <span className="text-xs text-fg-3">{x.archiveHint}</span>
               </div>
             )}
           </DialogBody>
           <DialogFooter>
             <Button type="button" onClick={() => setOpen(false)}>
-              Batal
+              {d.common.cancel}
             </Button>
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Menyimpan…" : editing ? "Simpan" : "Tambah"}
+              {pending ? d.common.saving : editing ? d.common.save : d.users.addButton}
             </Button>
           </DialogFooter>
         </form>

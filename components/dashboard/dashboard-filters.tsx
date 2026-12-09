@@ -3,7 +3,8 @@
 import { usePathname, useRouter } from "next/navigation";
 import { NativeSelect } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/tabs";
-import { PERIOD_LABEL, type Period } from "@/lib/dashboard";
+import { PERIODS, type Period } from "@/lib/dashboard";
+import { useI18n } from "@/components/app/i18n";
 
 /** Periode dan filter PT dalam satu baris; disimpan di URL supaya bisa dibagikan dan di-refresh. */
 export function DashboardFilters({
@@ -15,6 +16,7 @@ export function DashboardFilters({
   org: string;
   orgs: { id: string; code: string; name: string }[];
 }) {
+  const { d } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   function go(next: { period?: Period; org?: string }) {
@@ -29,14 +31,14 @@ export function DashboardFilters({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Segmented
-        aria-label="Periode"
+        aria-label={d.internal.periodLabel}
         value={period}
         onValueChange={(v) => go({ period: v })}
-        options={(Object.keys(PERIOD_LABEL) as Period[]).map((k) => ({ value: k, label: PERIOD_LABEL[k] }))}
+        options={PERIODS.map((k) => ({ value: k, label: d.internal.period[k] }))}
       />
       {orgs.length > 1 && (
-        <NativeSelect aria-label="PT" className="w-auto min-w-40" value={org} onChange={(e) => go({ org: e.target.value })}>
-          <option value="">Semua PT</option>
+        <NativeSelect aria-label={d.internal.org} className="w-auto min-w-40" value={org} onChange={(e) => go({ org: e.target.value })}>
+          <option value="">{d.internal.allOrgs}</option>
           {orgs.map((o) => (
             <option key={o.id} value={o.id}>
               {o.code} · {o.name}

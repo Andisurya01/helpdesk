@@ -4,32 +4,7 @@ export type OrgStatus = "active" | "locked" | "inactive";
 export type ClientRole = "admin" | "member" | "viewer";
 export type UserStatus = "invited" | "active" | "inactive";
 
-export const ORG_STATUS_LABEL: Record<OrgStatus, string> = {
-  active: "Aktif",
-  locked: "Dikunci",
-  inactive: "Nonaktif",
-};
-
-export const ORG_STATUS_HINT: Record<OrgStatus, string> = {
-  active: "Klien bisa masuk dan membuat tiket.",
-  locked: "Semua akun PT ini tidak bisa masuk sementara, mis. karena tunggakan.",
-  inactive: "Bukan klien lagi. Riwayat tetap tersimpan.",
-};
-
-export const CLIENT_ROLE_LABEL: Record<ClientRole, string> = {
-  admin: "Admin Klien",
-  member: "Anggota",
-  viewer: "Pemantau",
-};
-
-export const USER_STATUS_LABEL: Record<UserStatus, string> = {
-  invited: "Belum pernah masuk",
-  active: "Aktif",
-  inactive: "Nonaktif",
-};
-
-export const PRODUCT_KIND_LABEL = { own: "Produk sendiri", custom: "Custom" } as const;
-export type ProductKind = keyof typeof PRODUCT_KIND_LABEL;
+export type ProductKind = "own" | "custom";
 
 export type OrgSummary = {
   id: string;
@@ -96,16 +71,6 @@ export type Product = {
 // ---------- Tim internal dan akses developer ----------
 
 export type InternalRole = "super_admin" | "developer";
-
-export const INTERNAL_ROLE_LABEL: Record<InternalRole, string> = {
-  super_admin: "Super Admin",
-  developer: "Developer",
-};
-
-export const INTERNAL_ROLE_HINT: Record<InternalRole, string> = {
-  super_admin: "Semua hal: PT, produk, akun siapa pun, dan semua tiket.",
-  developer: "Hanya tiket di PT atau produk yang ditugaskan kepadanya.",
-};
 
 /** Satu akses aktif. scope "organization" = semua produk PT, "product" = satu Produk Klien. */
 export type AccessGrant = {

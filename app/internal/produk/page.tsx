@@ -7,7 +7,9 @@ import { ProductDialog } from "@/components/admin/product-dialog";
 import { ListSkeleton } from "@/components/tickets/ticket-list";
 import { requireSuperAdmin } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
-import { PRODUCT_KIND_LABEL, type OrgSummary, type Product } from "@/lib/admin";
+import { getI18n } from "@/lib/i18n/server";
+import { Tr } from "@/components/app/i18n";
+import type { OrgSummary, Product } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 import { pageTitle } from "@/lib/i18n/metadata";
 
@@ -16,7 +18,7 @@ export const generateMetadata = pageTitle("Produk", "Products");
 export default function ProdukPage() {
   return (
     <PageBody>
-      <Suspense fallback={<PageHeader title="Produk" />}>
+      <Suspense fallback={<PageHeader title={<Tr k="internal.products" />} />}>
         <Header />
       </Suspense>
       <Suspense fallback={<ListSkeleton />}>
@@ -35,17 +37,18 @@ async function Header() {
   const orgs = await loadOrgs();
   return (
     <PageHeader
-      title="Produk"
-      description="Produk sendiri bisa dipakai banyak PT; produk custom milik satu PT."
+      title={<Tr k="internal.products" />}
+      description={<Tr k="internal.productsDescription" />}
       actions={<ProductDialog orgs={orgs} />}
     />
   );
 }
 
 async function ProductList() {
-  const [orgs, { items }] = await Promise.all([loadOrgs(), apiGet<{ items: Product[] }>("/admin/products")]);
+  const [orgs, { items }, { d }] = await Promise.all([loadOrgs(), apiGet<{ items: Product[] }>("/admin/products"), getI18n()]);
+  const x = d.internal;
   if (items.length === 0) {
-    return <EmptyState icon={<Package />} title="Belum ada produk" description="Tambahkan produk, lalu pasang ke PT di halaman Klien." />;
+    return <EmptyState icon={<Package />} title={x.noProducts} description={x.noProductsHint} />;
   }
   return (
     <Card className="overflow-hidden">
@@ -58,10 +61,10 @@ async function ProductList() {
             <span className="font-medium">{p.name}</span>
             <span className="font-mono text-xs text-fg-3">{p.slug}</span>
           </div>
-          <Badge variant="outline">{PRODUCT_KIND_LABEL[p.kind]}</Badge>
-          {p.ownerOrg && <span className="text-xs text-fg-2">milik {p.ownerOrg.code}</span>}
-          <span className="w-24 text-right text-xs text-fg-2 tabular">{p.orgCount} PT</span>
-          {p.archived && <Badge variant="muted">Diarsipkan</Badge>}
+          <Badge variant="outline">{x.productKind[p.kind]}</Badge>
+          {p.ownerOrg && <span className="text-xs text-fg-2">{x.ownedBy(p.ownerOrg.code)}</span>}
+          <span className="w-24 text-right text-xs text-fg-2 tabular">{x.orgCount(p.orgCount)}</span>
+          {p.archived && <Badge variant="muted">{x.archived}</Badge>}
           <ProductDialog product={p} orgs={orgs} />
         </div>
       ))}

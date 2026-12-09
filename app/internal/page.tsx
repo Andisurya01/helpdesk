@@ -6,6 +6,8 @@ import { EmptyState, PageBody, PageHeader } from "@/components/app/page-header";
 import { ListFilters, ListSkeleton, Pagination, TicketRows, ViewTabs } from "@/components/tickets/ticket-list";
 import { apiListQuery, readParams } from "@/lib/ticket-params";
 import { apiGet } from "@/lib/server-api";
+import { getI18n } from "@/lib/i18n/server";
+import { Tr } from "@/components/app/i18n";
 import type { ProductOption, TicketCounts, TicketList } from "@/lib/tickets";
 import { pageTitle } from "@/lib/i18n/metadata";
 
@@ -18,12 +20,12 @@ export default function InboxPage({ searchParams }: Props) {
     <PageBody>
       <PageHeader
         title="Inbox"
-        description="Tiket dari PT dan produk yang Anda tangani. Darurat dan yang paling lama di atas."
+        description={<Tr k="internal.inboxDescription" />}
         actions={
           <Button asChild>
             <Link href="/internal/tiket/baru">
               <Plus />
-              Buat tiket
+              <Tr k="internal.newTicket" />
             </Link>
           </Button>
         }
@@ -42,6 +44,7 @@ async function InboxList({ searchParams }: Props) {
     apiGet<TicketCounts>("/tickets/counts"),
     apiGet<{ items: ProductOption[] }>("/tickets/products"),
   ]);
+  const { d } = await getI18n();
   const filtered = !!(params.q || params.product || params.priority);
   return (
     <div className="flex flex-col gap-3">
@@ -49,12 +52,12 @@ async function InboxList({ searchParams }: Props) {
         basePath="/internal"
         params={params}
         views={[
-          { key: "open", label: "Semua aktif", count: c.open },
-          { key: "assigned:me", label: "Milik saya", count: c.mine, assigned: "me" },
-          { key: "assigned:none", label: "Belum di-assign", count: c.unassigned, assigned: "none" },
-          { key: "waiting", label: "Menunggu klien", count: c.waitingOnClient, view: "waiting" },
-          { key: "closed", label: "Selesai", view: "closed" },
-          { key: "all", label: "Semua", view: "all" },
+          { key: "open", label: d.internal.viewAllOpen, count: c.open },
+          { key: "assigned:me", label: d.internal.viewMine, count: c.mine, assigned: "me" },
+          { key: "assigned:none", label: d.internal.unassigned, count: c.unassigned, assigned: "none" },
+          { key: "waiting", label: d.internal.viewWaitingClient, count: c.waitingOnClient, view: "waiting" },
+          { key: "closed", label: d.ticket.viewClosed, view: "closed" },
+          { key: "all", label: d.ticket.viewAll, view: "all" },
         ]}
       />
       <ListFilters basePath="/internal" params={params} products={products.items} showPriority />
@@ -65,8 +68,8 @@ async function InboxList({ searchParams }: Props) {
         empty={
           <EmptyState
             icon={<Inbox />}
-            title={filtered ? "Tidak ada tiket yang cocok" : "Inbox kosong"}
-            description={filtered ? "Ubah kata kunci atau filter." : "Tidak ada tiket di tampilan ini."}
+            title={filtered ? d.ticket.noMatch : d.internal.inboxEmpty}
+            description={filtered ? d.internal.noMatchHint : d.internal.inboxEmptyHint}
           />
         }
       />

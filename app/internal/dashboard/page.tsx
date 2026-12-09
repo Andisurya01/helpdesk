@@ -9,7 +9,8 @@ import { WeeklyChart } from "@/components/dashboard/weekly-chart";
 import { StatusBadge } from "@/components/app/ticket-bits";
 import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
-import { formatDuration, PERIOD_LABEL, type InternalDashboard } from "@/lib/dashboard";
+import { formatDuration, type InternalDashboard } from "@/lib/dashboard";
+import { getI18n } from "@/lib/i18n/server";
 import type { TicketStatus } from "@/lib/ticket-status";
 import { pageTitle } from "@/lib/i18n/metadata";
 
@@ -34,12 +35,12 @@ export default function DashboardPage({ searchParams }: Props) {
 }
 
 async function Header() {
-  const me = await getCurrentUser();
+  const [me, { d }] = await Promise.all([getCurrentUser(), getI18n()]);
   const all = me.user.internalRole === "super_admin";
   return (
     <PageHeader
       title="Dashboard"
-      description={all ? "Ringkasan semua PT dan produk." : "Ringkasan PT dan produk yang Anda tangani, serta beban kerja Anda."}
+      description={all ? d.internal.dashAll : d.internal.dashMine}
     />
   );
 }
@@ -64,34 +65,36 @@ async function Dashboard({ searchParams }: Props) {
   const q = new URLSearchParams();
   if (one(sp.period)) q.set("period", one(sp.period));
   if (one(sp.org)) q.set("org", one(sp.org));
-  const d = await apiGet<InternalDashboard>(`/dashboard/internal${q.size ? `?${q}` : ""}`);
+  // d = data dashboard; t = kamus (x = bagian internal).
+  const [d, { d: t, locale }] = await Promise.all([apiGet<InternalDashboard>(`/dashboard/internal${q.size ? `?${q}` : ""}`), getI18n()]);
+  const x = t.internal;
   const org = d.orgOptions.some((o) => o.id === one(sp.org)) ? one(sp.org) : "";
-  const inPeriod = PERIOD_LABEL[d.period].toLowerCase();
+  const inPeriod = x.inPeriod[d.period];
 
   return (
     <div className="flex flex-col gap-6">
       <DashboardFilters period={d.period} org={org} orgs={d.orgOptions} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MetricCard label="Tiket masuk" value={d.created} hint={inPeriod} mono />
-        <MetricCard label="Selesai" value={d.resolved} hint={inPeriod} mono />
-        <MetricCard label="Rata-rata respons pertama" value={formatDuration(d.avgFirstResponseMin)} hint="balasan publik pertama tim" mono />
-        <MetricCard label="Rata-rata penyelesaian" value={formatDuration(d.avgResolutionMin)} hint="dari masuk sampai selesai" mono />
+        <MetricCard label={x.created} value={d.created} hint={inPeriod} mono />
+        <MetricCard label={x.resolved} value={d.resolved} hint={inPeriod} mono />
+        <MetricCard label={x.avgFirstResponse} value={formatDuration(d.avgFirstResponseMin, locale, t)} hint={x.avgFirstResponseHint} mono />
+        <MetricCard label={x.avgResolution} value={formatDuration(d.avgResolutionMin, locale, t)} hint={x.avgResolutionHint} mono />
         <Link href="/internal?assigned=none" className="rounded-lg focus-visible:shadow-ring">
-          <MetricCard label="Belum di-assign" value={d.unassigned} hint="saat ini" mono />
+          <MetricCard label={x.unassigned} value={d.unassigned} hint={x.now} mono />
         </Link>
         <Link href="/internal?priority=urgent" className="rounded-lg focus-visible:shadow-ring">
-          <MetricCard label="Darurat aktif" value={d.urgent} hint="saat ini" mono />
+          <MetricCard label={x.urgentOpen} value={d.urgent} hint={x.now} mono />
         </Link>
         <Link href="/internal?view=waiting" className="rounded-lg focus-visible:shadow-ring">
-          <MetricCard label="Menunggu klien" value={d.waitingOnClient} hint="saat ini" mono />
+          <MetricCard label={x.waitingClient} value={d.waitingOnClient} hint={x.now} mono />
         </Link>
-        <MetricCard label="Tiket aktif" value={d.open} hint="saat ini" mono />
+        <MetricCard label={x.open} value={d.open} hint={x.now} mono />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Tiket masuk vs selesai per minggu</CardTitle>
+          <CardTitle>{x.weeklyTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <WeeklyChart weeks={d.weeks} />
@@ -101,20 +104,20 @@ async function Dashboard({ searchParams }: Props) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>
           <CardHeader>
-            <CardTitle>Per PT</CardTitle>
+            <CardTitle>{x.perOrg}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             {d.orgs.length === 0 ? (
-              <p className="text-sm text-fg-2">Belum ada PT yang bisa Anda lihat.</p>
+              <p className="text-sm text-fg-2">{x.noOrgs}</p>
             ) : (
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-fg-2">
                   <tr className="border-b border-line">
-                    <th className="py-2 font-normal">PT</th>
-                    <th className="py-2 text-right font-normal">Aktif</th>
-                    <th className="py-2 text-right font-normal">Menunggu klien</th>
-                    <th className="py-2 text-right font-normal">Darurat</th>
-                    <th className="py-2 text-right font-normal">Belum di-assign</th>
+                    <th className="py-2 font-normal">{x.org}</th>
+                    <th className="py-2 text-right font-normal">{x.active}</th>
+                    <th className="py-2 text-right font-normal">{x.waitingClient}</th>
+                    <th className="py-2 text-right font-normal">{x.urgent}</th>
+                    <th className="py-2 text-right font-normal">{x.unassigned}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -137,11 +140,11 @@ async function Dashboard({ searchParams }: Props) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Produk dengan tiket terbanyak</CardTitle>
+            <CardTitle>{x.topProducts}</CardTitle>
           </CardHeader>
           <CardContent>
             {d.topProducts.length === 0 ? (
-              <p className="text-sm text-fg-2">Belum ada tiket masuk {inPeriod}.</p>
+              <p className="text-sm text-fg-2">{x.noTicketsIn(inPeriod)}</p>
             ) : (
               <ol className="flex flex-col gap-2.5">
                 {d.topProducts.map((p) => (
@@ -164,18 +167,18 @@ async function Dashboard({ searchParams }: Props) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Beban kerja</CardTitle>
+          <CardTitle>{x.workload}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {d.workload.length === 0 ? (
-            <EmptyState icon={<BarChart3 />} title="Belum ada tiket aktif yang di-assign" description="Tiket yang diserahkan ke developer muncul di sini per status." />
+            <EmptyState icon={<BarChart3 />} title={x.noWorkload} description={x.noWorkloadHint} />
           ) : (
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-fg-2">
                 <tr className="border-b border-line">
-                  <th className="py-2 font-normal">Developer</th>
-                  <th className="py-2 font-normal">Per status</th>
-                  <th className="py-2 text-right font-normal">Total</th>
+                  <th className="py-2 font-normal">{x.developer}</th>
+                  <th className="py-2 font-normal">{x.byStatus}</th>
+                  <th className="py-2 text-right font-normal">{x.total}</th>
                 </tr>
               </thead>
               <tbody>
@@ -201,7 +204,7 @@ async function Dashboard({ searchParams }: Props) {
         </CardContent>
       </Card>
 
-      <p className="text-xs text-fg-3">Kepatuhan SLA, rating, kuota, dan kontrak akan tampil setelah fitur kontrak dan SLA aktif.</p>
+      <p className="text-xs text-fg-3">{x.slaLater}</p>
     </div>
   );
 }

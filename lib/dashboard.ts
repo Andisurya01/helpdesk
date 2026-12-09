@@ -1,8 +1,9 @@
 import type { TicketStatus } from "@/lib/ticket-status";
+import type { Dict, Locale } from "@/lib/i18n/dict";
 
 export type Period = "7d" | "30d" | "month";
 
-export const PERIOD_LABEL: Record<Period, string> = { "7d": "7 hari", "30d": "30 hari", month: "Bulan ini" };
+export const PERIODS: Period[] = ["7d", "30d", "month"];
 
 export type WeekPoint = { start: string; created: number; resolved: number };
 
@@ -29,17 +30,18 @@ export type ClientHome = {
   products: { id: string; name: string; version: string | null; active: number; waiting: number; outage: boolean }[];
 };
 
-/** Durasi dalam menit → "45 mnt", "3,5 jam", "2,1 hari". */
-export function formatDuration(min: number | null) {
+/** Durasi dalam menit → "45 mnt", "3,5 jam", "2,1 hari" (atau "45 min", "3.5 h", "2.1 d"). */
+export function formatDuration(min: number | null, locale: Locale, d: Dict) {
   if (min === null) return "—";
-  if (min < 60) return `${Math.max(1, Math.round(min))} mnt`;
-  const fmt = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 1 });
-  if (min < 60 * 24) return `${fmt(min / 60)} jam`;
-  return `${fmt(min / 60 / 24)} hari`;
+  if (min < 60) return d.internal.minutes(String(Math.max(1, Math.round(min))));
+  const fmt = (n: number) => n.toLocaleString(locale === "en" ? "en-GB" : "id-ID", { maximumFractionDigits: 1 });
+  if (min < 60 * 24) return d.internal.hours(fmt(min / 60));
+  return d.internal.days(fmt(min / 60 / 24));
 }
 
-const weekFmt = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" });
-/** "2026-12-07" → "7 Des" (tanggal kalender, tanpa geser zona waktu). */
-export function formatWeek(start: string) {
-  return weekFmt.format(new Date(`${start}T00:00:00Z`));
+/** "2026-12-07" → "7 Des" / "7 Dec" (tanggal kalender, tanpa geser zona waktu). */
+export function formatWeek(start: string, locale: Locale) {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(`${start}T00:00:00Z`),
+  );
 }

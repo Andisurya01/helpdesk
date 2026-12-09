@@ -20,7 +20,7 @@ export default function ProfilInternalPage() {
       <Button variant="link" asChild className="self-start text-fg-2">
         <Link href="/internal/pengaturan">
           <ArrowLeft />
-          Pengaturan
+          <Tr k="internal.settings" />
         </Link>
       </Button>
       <PageHeader title={<Tr k="profile.title" />} />

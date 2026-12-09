@@ -19,9 +19,8 @@ import {
 import { FormMessage } from "@/components/admin/org-dialogs";
 import { useSubmit } from "@/components/admin/use-submit";
 import { InviteNotice } from "@/components/admin/invite-notice";
+import { useI18n } from "@/components/app/i18n";
 import {
-  INTERNAL_ROLE_HINT,
-  INTERNAL_ROLE_LABEL,
   type AccessGrant,
   type ClientProduct,
   type DeveloperOption,
@@ -38,6 +37,8 @@ export function TeamMemberDialog({ member }: { member?: TeamMember }) {
   const [role, setRole] = React.useState<InternalRole>(member?.role ?? "developer");
   const [active, setActive] = React.useState(member ? member.status !== "inactive" : true);
   const { submit, pending, fields, message, control, reset } = useSubmit();
+  const { d } = useI18n();
+  const x = d.internal;
 
   function onOpenChange(o: boolean) {
     setOpen(o);
@@ -65,61 +66,61 @@ export function TeamMemberDialog({ member }: { member?: TeamMember }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button size="icon-sm" variant="ghost" aria-label={`Ubah ${member.name}`}>
+          <Button size="icon-sm" variant="ghost" aria-label={d.users.edit(member.name)}>
             <Pencil />
           </Button>
         ) : (
           <Button variant="primary">
             <Plus />
-            Tambah anggota tim
+            {x.addMember}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} noValidate>
           <DialogBody>
-            <DialogTitle>{editing ? member.name : "Tambah anggota tim"}</DialogTitle>
+            <DialogTitle>{editing ? member.name : x.addMember}</DialogTitle>
             <DialogDescription>
               {editing
-                ? "Perubahan langsung berlaku."
-                : "Ia masuk dengan akun Google yang memakai email ini. Developer baru belum melihat tiket apa pun sampai diberi akses ke PT atau produk."}
+                ? x.editMemberHint
+                : x.addMemberHint}
             </DialogDescription>
             <FormMessage text={message} />
-            <Field label="Nama" htmlFor="name" error={fields.name}>
+            <Field label={d.users.name} htmlFor="name" error={fields.name}>
               <Input {...control("name")} name="name" defaultValue={member?.name} />
             </Field>
             <Field
-              label="Email"
+              label={d.users.email}
               htmlFor="email"
               error={fields.email}
-              help={member?.emailLocked ? "Sudah terhubung ke akun Google, tidak bisa diubah." : undefined}
+              help={member?.emailLocked ? d.users.emailLocked : undefined}
             >
               <Input {...control("email")} name="email" type="email" defaultValue={member?.email} disabled={member?.emailLocked} />
             </Field>
             <Field
-              label="Peran"
+              label={d.users.roleField}
               htmlFor="role"
               error={fields.role}
-              help={member?.isSelf ? "Anda tidak bisa mengubah peran akun sendiri." : INTERNAL_ROLE_HINT[role]}
+              help={member?.isSelf ? x.ownRole : x.internalRoleHint[role]}
             >
               <NativeSelect {...control("role")} value={role} disabled={member?.isSelf} onChange={(e) => setRole(e.target.value as InternalRole)}>
-                {(Object.keys(INTERNAL_ROLE_LABEL) as InternalRole[]).map((r) => (
+                {(["super_admin", "developer"] as InternalRole[]).map((r) => (
                   <option key={r} value={r}>
-                    {INTERNAL_ROLE_LABEL[r]}
+                    {x.internalRole[r]}
                   </option>
                 ))}
               </NativeSelect>
             </Field>
             {editing && role === "super_admin" && member.role === "developer" && member.access.length > 0 && (
-              <p className="text-xs text-fg-2">Super Admin melihat semua PT, jadi {member.access.length} akses developernya akan dicabut.</p>
+              <p className="text-xs text-fg-2">{x.accessRevokedOnPromote(member.access.length)}</p>
             )}
             {editing && member.status === "invited" && <InviteNotice path={`/admin/team/${member.id}/invite`} email={member.email} />}
             {editing && !member.isSelf && (
               <div className="flex flex-wrap items-center gap-2">
                 <Switch id="member-active" checked={active} onCheckedChange={setActive} />
-                <Label htmlFor="member-active">Akun aktif</Label>
+                <Label htmlFor="member-active">{d.users.accountActive}</Label>
                 {!active && member.status !== "inactive" && (
-                  <span className="text-xs text-fg-2">Sesinya langsung dicabut dan tiket yang di-assign kepadanya dilepas.</span>
+                  <span className="text-xs text-fg-2">{x.memberDeactivate}</span>
                 )}
               </div>
             )}
@@ -127,10 +128,10 @@ export function TeamMemberDialog({ member }: { member?: TeamMember }) {
           </DialogBody>
           <DialogFooter>
             <Button type="button" onClick={() => setOpen(false)}>
-              Batal
+              {d.common.cancel}
             </Button>
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Menyimpan…" : editing ? "Simpan" : "Tambah"}
+              {pending ? d.common.saving : editing ? d.common.save : d.users.addButton}
             </Button>
           </DialogFooter>
         </form>
@@ -154,6 +155,8 @@ export function GrantAccessDialog({
   const [open, setOpen] = React.useState(false);
   const [scope, setScope] = React.useState<"organization" | "product">("organization");
   const { submit, pending, fields, message, control, reset } = useSubmit();
+  const { d } = useI18n();
+  const x = d.internal;
   const activeProducts = products.filter((p) => p.status === "active");
 
   function onOpenChange(o: boolean) {
@@ -178,20 +181,20 @@ export function GrantAccessDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" disabled={developers.length === 0} title={developers.length === 0 ? "Belum ada akun developer. Tambahkan di Pengaturan → Tim dan akses." : undefined}>
+        <Button size="sm" disabled={developers.length === 0} title={developers.length === 0 ? x.noDeveloperAccounts : undefined}>
           <KeyRound />
-          Beri akses
+          {x.grantAccess}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} noValidate>
           <DialogBody>
-            <DialogTitle>Beri akses developer</DialogTitle>
-            <DialogDescription>Developer melihat dan bisa di-assign tiket di cakupan ini. Akses bisa dicabut kapan saja.</DialogDescription>
+            <DialogTitle>{x.grantAccessTitle}</DialogTitle>
+            <DialogDescription>{x.grantAccessHint}</DialogDescription>
             <FormMessage text={message} />
-            <Field label="Developer" htmlFor="userId" error={fields.userId}>
+            <Field label={x.developer} htmlFor="userId" error={fields.userId}>
               <NativeSelect {...control("userId")} name="userId" defaultValue="">
-                <option value="">Pilih developer</option>
+                <option value="">{x.chooseDeveloper}</option>
                 {developers.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name} · {d.email}
@@ -201,26 +204,26 @@ export function GrantAccessDialog({
               </NativeSelect>
             </Field>
             <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Cakupan</span>
+              <span className="text-sm font-medium">{x.scope}</span>
               <Segmented
-                aria-label="Cakupan akses"
+                aria-label={x.scopeLabel}
                 value={scope}
                 onValueChange={setScope}
                 options={[
-                  { value: "organization", label: "Seluruh PT" },
-                  { value: "product", label: "Satu produk" },
+                  { value: "organization", label: x.wholeOrg },
+                  { value: "product", label: x.oneProduct },
                 ]}
               />
               <p className="text-xs text-fg-3">
                 {scope === "organization"
-                  ? "Semua produk PT ini, termasuk produk yang dipasang nanti. Menggantikan akses per produk di PT ini."
-                  : "Hanya tiket di produk yang dipilih."}
+                  ? x.scopeOrgHint
+                  : x.scopeProductHint}
               </p>
             </div>
             {scope === "product" && (
-              <Field label="Produk" htmlFor="clientProductId" error={fields.scope}>
+              <Field label={d.ticket.product} htmlFor="clientProductId" error={fields.scope}>
                 <NativeSelect {...control("clientProductId")} name="clientProductId" defaultValue="">
-                  <option value="">Pilih produk</option>
+                  <option value="">{d.ticket.chooseProduct}</option>
                   {activeProducts.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.productName}
@@ -233,10 +236,10 @@ export function GrantAccessDialog({
           </DialogBody>
           <DialogFooter>
             <Button type="button" onClick={() => setOpen(false)}>
-              Batal
+              {d.common.cancel}
             </Button>
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Menyimpan…" : "Beri akses"}
+              {pending ? d.common.saving : x.grantAccess}
             </Button>
           </DialogFooter>
         </form>
@@ -249,7 +252,9 @@ export function GrantAccessDialog({
 export function RevokeAccessButton({ grant }: { grant: AccessGrant }) {
   const [open, setOpen] = React.useState(false);
   const { submit, pending, message, reset } = useSubmit();
-  const target = grant.scope === "organization" ? `seluruh ${grant.orgCode}` : `${grant.productName} (${grant.orgCode})`;
+  const { d } = useI18n();
+  const x = d.internal;
+  const target = grant.scope === "organization" ? x.revokeTarget(grant.orgCode) : `${grant.productName} (${grant.orgCode})`;
 
   return (
     <Dialog
@@ -260,21 +265,21 @@ export function RevokeAccessButton({ grant }: { grant: AccessGrant }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button size="icon-sm" variant="ghost" aria-label={`Cabut akses ${grant.userName} ke ${target}`}>
+        <Button size="icon-sm" variant="ghost" aria-label={x.revokeAria(grant.userName, target)}>
           <X />
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogBody>
-          <DialogTitle>Cabut akses?</DialogTitle>
+          <DialogTitle>{x.revokeTitle}</DialogTitle>
           <DialogDescription>
-            {grant.userName} tidak lagi melihat tiket {target}. Tiket terbuka di sana yang di-assign kepadanya akan dilepas.
+            {x.revokeText(grant.userName, target)}
           </DialogDescription>
           <FormMessage text={message} />
         </DialogBody>
         <DialogFooter>
           <Button type="button" onClick={() => setOpen(false)}>
-            Batal
+            {d.common.cancel}
           </Button>
           <Button
             type="button"
@@ -284,7 +289,7 @@ export function RevokeAccessButton({ grant }: { grant: AccessGrant }) {
               if (await submit(`/admin/access/${grant.id}`, null, "DELETE")) setOpen(false);
             }}
           >
-            {pending ? "Mencabut…" : "Cabut akses"}
+            {pending ? x.revoking : x.revoke}
           </Button>
         </DialogFooter>
       </DialogContent>

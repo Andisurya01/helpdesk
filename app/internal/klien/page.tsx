@@ -8,7 +8,9 @@ import { EmptyState, PageBody, PageHeader } from "@/components/app/page-header";
 import { ListSkeleton } from "@/components/tickets/ticket-list";
 import { requireSuperAdmin } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
-import { ORG_STATUS_LABEL, type OrgSummary } from "@/lib/admin";
+import type { OrgSummary } from "@/lib/admin";
+import { getI18n } from "@/lib/i18n/server";
+import { Tr } from "@/components/app/i18n";
 import { pageTitle } from "@/lib/i18n/metadata";
 
 export const generateMetadata = pageTitle("Klien", "Clients");
@@ -17,13 +19,13 @@ export default function KlienPage() {
   return (
     <PageBody>
       <PageHeader
-        title="Klien"
-        description="PT yang memakai produk Anda, beserta produk dan akun penggunanya."
+        title={<Tr k="internal.clients" />}
+        description={<Tr k="internal.clientsDescription" />}
         actions={
           <Button variant="primary" asChild>
             <Link href="/internal/klien/baru">
               <Plus />
-              Tambah PT
+              <Tr k="internal.addOrg" />
             </Link>
           </Button>
         }
@@ -37,19 +39,20 @@ export default function KlienPage() {
 
 async function OrgList() {
   await requireSuperAdmin();
-  const { items } = await apiGet<{ items: OrgSummary[] }>("/admin/organizations");
+  const [{ items }, { d }] = await Promise.all([apiGet<{ items: OrgSummary[] }>("/admin/organizations"), getI18n()]);
+  const x = d.internal;
   if (items.length === 0) {
-    return <EmptyState icon={<Building2 />} title="Belum ada PT" description="Tambahkan PT klien pertama Anda." />;
+    return <EmptyState icon={<Building2 />} title={x.noOrgsYet} description={x.noOrgsYetHint} />;
   }
   return (
     <Card className="overflow-hidden">
       <div className="hidden grid-cols-[72px_1fr_90px_110px_90px_90px] gap-3 border-b border-line bg-sunken px-3 py-2 text-xs text-fg-2 md:grid">
-        <span>Kode</span>
-        <span>Nama</span>
-        <span className="text-right">Produk</span>
-        <span className="text-right">Akun</span>
-        <span className="text-right">Tiket aktif</span>
-        <span>Status</span>
+        <span>{x.code}</span>
+        <span>{x.name}</span>
+        <span className="text-right">{x.products}</span>
+        <span className="text-right">{x.accounts}</span>
+        <span className="text-right">{x.open}</span>
+        <span>{x.status}</span>
       </div>
       {items.map((o) => (
         <Link
@@ -66,7 +69,7 @@ async function OrgList() {
           </span>
           <span className="hidden text-right tabular md:block">{o.openTickets}</span>
           <span>
-            <Badge variant={o.status === "active" ? "subtle" : o.status === "locked" ? "solid" : "muted"}>{ORG_STATUS_LABEL[o.status]}</Badge>
+            <Badge variant={o.status === "active" ? "subtle" : o.status === "locked" ? "solid" : "muted"}>{x.orgStatus[o.status]}</Badge>
           </span>
         </Link>
       ))}
