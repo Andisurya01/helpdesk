@@ -74,8 +74,13 @@ export const internalNav: NavConfig = {
 // Halaman awal tiap bagian hanya aktif bila alamatnya persis sama; menu lain juga aktif untuk sub-halamannya.
 const EXACT_ONLY = new Set(["/", "/internal"]);
 
+// Halaman tanpa menu sendiri yang menginduk ke menu lain, mis. detail tiket internal → Inbox.
+const PARENT: [prefix: string, href: string][] = [["/internal/tiket/", "/internal"]];
+
 /** Menu aktif = href terpanjang yang cocok dengan path. */
 export function activeHref(pathname: string, config: NavConfig) {
+  const parent = PARENT.find(([prefix]) => pathname.startsWith(prefix));
+  if (parent) pathname = parent[1];
   const all = [...config.main.flatMap((s) => s.items), ...config.footer];
   return all
     .filter((i) => pathname === i.href || (!EXACT_ONLY.has(i.href) && pathname.startsWith(i.href + "/")))
@@ -84,6 +89,7 @@ export function activeHref(pathname: string, config: NavConfig) {
 
 /** Label untuk breadcrumb bila halaman tidak punya menu sendiri, mis. /internal/dev/komponen → "Komponen". */
 export function fallbackLabel(pathname: string) {
-  const last = pathname.split("/").filter(Boolean).pop() ?? "";
+  const last = decodeURIComponent(pathname.split("/").filter(Boolean).pop() ?? "");
+  if (/^[A-Z0-9]{2,6}-\d+$/.test(last)) return last; // nomor tiket, mis. PTA-0012
   return last ? last.charAt(0).toUpperCase() + last.slice(1).replace(/-/g, " ") : "";
 }

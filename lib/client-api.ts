@@ -1,0 +1,47 @@
+import { PUBLIC_API_URL } from "@/lib/api";
+
+export type SendResult<T = unknown> =
+  | { ok: true; data: T | null }
+  | { ok: false; status: number; message: string; fields: Record<string, string> };
+
+/**
+ * Kirim perubahan ke helpdesk-api langsung dari browser (cookie sesi ikut lewat credentials).
+ * Error validasi (422) dikembalikan per kolom supaya bisa ditampilkan di bawah isian.
+ */
+export async function apiSend<T = unknown>(path: string, body: unknown, method = "POST"): Promise<SendResult<T>> {
+  let res: Response;
+  try {
+    res = await fetch(`${PUBLIC_API_URL}${path}`, {
+      method,
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body ?? {}),
+    });
+  } catch {
+    return { ok: false, status: 0, message: "Tidak bisa terhubung ke server. Periksa koneksi Anda.", fields: {} };
+  }
+  if (res.status === 401) {
+    // Muat ulang penuh supaya data sesi lama di memori browser ikut hilang.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/masuk?error=expired");
+    return { ok: false, status: 401, message: "Sesi berakhir", fields: {} };
+  }
+  const text = await res.text();
+  const json = text ? safeJson(text) : null;
+  if (res.ok) return { ok: true, data: (json as T) ?? null };
+  const err = (json as { error?: { message?: string; fields?: Record<string, string> } } | null)?.error;
+  return {
+    ok: false,
+    status: res.status,
+    message: err?.message ?? `Permintaan gagal (${res.status})`,
+    fields: err?.fields ?? {},
+  };
+}
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
