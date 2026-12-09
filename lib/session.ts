@@ -31,3 +31,10 @@ export async function getCurrentUser(): Promise<Me> {
   if (!res.ok) throw new Error(`/auth/me gagal: ${res.status}`);
   return (await res.json()) as Me;
 }
+
+/** Halaman data induk khusus Super Admin. Selain itu dialihkan ke Inbox (API tetap menolak dengan 403). */
+export async function requireSuperAdmin(): Promise<Me> {
+  const me = await getCurrentUser();
+  if (me.user.internalRole !== "super_admin") redirect("/internal");
+  return me;
+}
