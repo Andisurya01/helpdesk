@@ -43,7 +43,7 @@ export function ProfileForm({ me }: { me: Me }) {
         <Field label="Email" htmlFor="email" help="Email adalah kunci masuk dan tidak bisa diubah sendiri. Foto mengikuti akun Google.">
           <Input id="email" value={me.user.email} disabled readOnly />
         </Field>
-        <p className="text-xs text-fg-3">Bahasa, zona waktu, dan pengaturan notifikasi menyusul.</p>
+        <p className="text-xs text-fg-3">Bahasa dan zona waktu menyusul. Notifikasi diatur di bawah.</p>
         <div className="flex items-center gap-3">
           <Button type="submit" variant="primary" disabled={pending}>
             {pending ? "Menyimpan…" : "Simpan"}
