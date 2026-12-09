@@ -24,6 +24,18 @@ import { ThemeToggle } from "@/components/app/theme";
 import { activeHref, fallbackLabel, internalNav, portalNav, type NavConfig, type NavItem } from "@/lib/nav";
 import { setStoredValue, useMediaQuery, useStoredValue } from "@/lib/use-browser-state";
 import { cn } from "@/lib/utils";
+import { PUBLIC_API_URL } from "@/lib/api";
+
+/** Cabut sesi di API, lalu muat ulang ke /masuk (sekaligus membuang cache sesi di browser). */
+async function logout() {
+  try {
+    await fetch(`${PUBLIC_API_URL}/auth/logout`, { method: "POST", credentials: "include" });
+  } finally {
+    // Sengaja muat ulang penuh (bukan router.push) supaya data sesi yang tersimpan di memori browser ikut hilang.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/masuk");
+  }
+}
 
 const COLLAPSE_KEY = "hd-sidebar";
 type CollapsePref = "auto" | "true" | "false";
@@ -129,7 +141,7 @@ export function AppShell({ variant, role, identity, user, children }: AppShellPr
                   <Languages />
                   Bahasa: Indonesia
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onSelect={logout}>
                   <LogOut />
                   Keluar
                 </DropdownMenuItem>
