@@ -56,12 +56,14 @@ export const DropdownMenuTrigger = MenuPrimitive.Trigger;
 export function DropdownMenuContent({
   className,
   sideOffset = 6,
+  collisionPadding = 12,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.Content>) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Content
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(floating, "min-w-44 p-1", className)}
         {...props}
       />
@@ -100,11 +102,12 @@ export function PopoverContent({
   className,
   sideOffset = 6,
   align = "end",
+  collisionPadding = 12,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
   return (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content sideOffset={sideOffset} align={align} className={cn(floating, "outline-none", className)} {...props} />
+      <PopoverPrimitive.Content sideOffset={sideOffset} align={align} collisionPadding={collisionPadding} className={cn(floating, "outline-none", className)} {...props} />
     </PopoverPrimitive.Portal>
   );
 }

@@ -113,11 +113,11 @@ async function Dashboard({ searchParams }: Props) {
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-fg-2">
                   <tr className="border-b border-line">
-                    <th className="py-2 font-normal">{x.org}</th>
-                    <th className="py-2 text-right font-normal">{x.active}</th>
-                    <th className="py-2 text-right font-normal">{x.waitingClient}</th>
-                    <th className="py-2 text-right font-normal">{x.urgent}</th>
-                    <th className="py-2 text-right font-normal">{x.unassigned}</th>
+                    <th className="py-2 align-bottom font-normal">{x.org}</th>
+                    <th className="py-2 pl-3 text-right align-bottom font-normal">{x.active}</th>
+                    <th className="py-2 pl-3 text-right align-bottom font-normal">{x.waitingClient}</th>
+                    <th className="py-2 pl-3 text-right align-bottom font-normal">{x.urgent}</th>
+                    <th className="py-2 pl-3 text-right align-bottom font-normal">{x.unassigned}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -176,9 +176,9 @@ async function Dashboard({ searchParams }: Props) {
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-fg-2">
                 <tr className="border-b border-line">
-                  <th className="py-2 font-normal">{x.developer}</th>
-                  <th className="py-2 font-normal">{x.byStatus}</th>
-                  <th className="py-2 text-right font-normal">{x.total}</th>
+                  <th className="py-2 align-bottom font-normal">{x.developer}</th>
+                  <th className="py-2 align-bottom font-normal">{x.byStatus}</th>
+                  <th className="py-2 pl-3 text-right align-bottom font-normal">{x.total}</th>
                 </tr>
               </thead>
               <tbody>
@@ -210,6 +210,6 @@ async function Dashboard({ searchParams }: Props) {
 }
 
 function Num({ n }: { n: number }) {
-  return <td className={`py-2 text-right font-mono tabular ${n === 0 ? "text-fg-3" : ""}`}>{n}</td>;
+  return <td className={`py-2 pl-3 text-right font-mono tabular ${n === 0 ? "text-fg-3" : ""}`}>{n}</td>;
 }
 

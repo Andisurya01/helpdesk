@@ -14,6 +14,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { Time } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
 import { pageTitle } from "@/lib/i18n/metadata";
+import { ListRow } from "@/components/app/list-row";
 
 export const generateMetadata = pageTitle("Pengguna", "Users");
 
@@ -57,24 +58,30 @@ async function Content() {
       ) : (
         <Card className="overflow-hidden">
           {v.users.map((u) => (
-            <div key={u.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 text-sm last:border-b-0", u.status === "inactive" && "text-fg-3")}>
-              <Avatar name={u.name} />
-              <div className="flex min-w-48 flex-1 flex-col">
-                <span className="font-medium">
+            <ListRow
+              key={u.id}
+              className={cn(u.status === "inactive" && "text-fg-3")}
+              lead={<Avatar name={u.name} />}
+              title={
+                <>
                   {u.name}
                   {u.id === me.user.id && <span className="font-normal text-fg-3"> ({d.users.you})</span>}
-                </span>
-                <span className="text-xs text-fg-2">{u.email}</span>
-              </div>
-              <Badge variant={u.role === "admin" ? "outline" : "subtle"}>{d.users.role[u.role]}</Badge>
-              <span className="hidden max-w-56 truncate text-xs text-fg-2 md:inline">
-                {u.role === "admin" ? d.users.allProducts : u.productIds.map((p) => productName.get(p)).filter(Boolean).join(", ") || d.users.noProducts}
-              </span>
-              <span className="w-36 text-right text-xs text-fg-3">
-                {u.status === "active" && u.lastLoginAt ? <>{d.users.lastLogin} <Time iso={u.lastLoginAt} /></> : d.users.status[u.status]}
-              </span>
-              <UserDialog user={u} products={products} />
-            </div>
+                </>
+              }
+              subtitle={u.email}
+              meta={
+                <>
+                  <Badge variant={u.role === "admin" ? "outline" : "subtle"}>{d.users.role[u.role]}</Badge>
+                  <span className="hidden max-w-56 truncate text-fg-2 md:inline">
+                    {u.role === "admin" ? d.users.allProducts : u.productIds.map((p) => productName.get(p)).filter(Boolean).join(", ") || d.users.noProducts}
+                  </span>
+                  <span className="text-fg-3 sm:w-36 sm:text-right">
+                    {u.status === "active" && u.lastLoginAt ? <>{d.users.lastLogin} <Time iso={u.lastLoginAt} /></> : d.users.status[u.status]}
+                  </span>
+                </>
+              }
+              action={<UserDialog user={u} products={products} />}
+            />
           ))}
         </Card>
       )}

@@ -18,6 +18,7 @@ import { Time, Tr } from "@/components/app/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 import { pageTitle } from "@/lib/i18n/metadata";
+import { ListRow } from "@/components/app/list-row";
 
 export const generateMetadata = pageTitle("Detail PT", "Company details");
 
@@ -115,21 +116,25 @@ async function Detail({ params }: Props) {
             ) : (
               <Card className="overflow-hidden">
                 {org.users.map((u) => (
-                  <div key={u.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 text-sm last:border-b-0", u.status === "inactive" && "text-fg-3")}>
-                    <Avatar name={u.name} />
-                    <div className="flex min-w-48 flex-1 flex-col">
-                      <span className="font-medium">{u.name}</span>
-                      <span className="text-xs text-fg-2">{u.email}</span>
-                    </div>
-                    <Badge variant={u.role === "admin" ? "outline" : "subtle"}>{d.users.role[u.role]}</Badge>
-                    <span className="hidden max-w-56 truncate text-xs text-fg-2 md:inline">
-                      {u.role === "admin" ? d.users.allProducts : u.productIds.map((p) => productName.get(p)).filter(Boolean).join(", ") || d.users.noProducts}
-                    </span>
-                    <span className="w-36 text-right text-xs text-fg-3">
-                      {u.status === "active" && u.lastLoginAt ? <>{d.users.lastLogin} <Time iso={u.lastLoginAt} /></> : d.users.status[u.status]}
-                    </span>
-                    <UserDialog orgId={org.id} user={u} products={org.clientProducts} />
-                  </div>
+                  <ListRow
+                    key={u.id}
+                    className={cn(u.status === "inactive" && "text-fg-3")}
+                    lead={<Avatar name={u.name} />}
+                    title={u.name}
+                    subtitle={u.email}
+                    meta={
+                      <>
+                        <Badge variant={u.role === "admin" ? "outline" : "subtle"}>{d.users.role[u.role]}</Badge>
+                        <span className="hidden max-w-56 truncate text-fg-2 md:inline">
+                          {u.role === "admin" ? d.users.allProducts : u.productIds.map((p) => productName.get(p)).filter(Boolean).join(", ") || d.users.noProducts}
+                        </span>
+                        <span className="text-fg-3 sm:w-36 sm:text-right">
+                          {u.status === "active" && u.lastLoginAt ? <>{d.users.lastLogin} <Time iso={u.lastLoginAt} /></> : d.users.status[u.status]}
+                        </span>
+                      </>
+                    }
+                    action={<UserDialog orgId={org.id} user={u} products={org.clientProducts} />}
+                  />
                 ))}
               </Card>
             )}
@@ -151,18 +156,23 @@ async function Detail({ params }: Props) {
             ) : (
               <Card className="overflow-hidden">
                 {org.developerAccess.map((g) => (
-                  <div key={g.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 text-sm last:border-b-0">
-                    <Avatar name={g.userName} />
-                    <div className="flex min-w-48 flex-1 flex-col">
-                      <span className="font-medium">{g.userName}</span>
-                      <span className="text-xs text-fg-2">{g.userEmail}</span>
-                    </div>
-                    <Badge variant={g.scope === "organization" ? "outline" : "subtle"}>
-                      {g.scope === "organization" ? x.wholeOrg : g.productName}
-                    </Badge>
-                    <span className="w-36 text-right text-xs text-fg-3">{x.since} <Time iso={g.grantedAt} /></span>
-                    <RevokeAccessButton grant={g} />
-                  </div>
+                  <ListRow
+                    key={g.id}
+                    lead={<Avatar name={g.userName} />}
+                    title={g.userName}
+                    subtitle={g.userEmail}
+                    meta={
+                      <>
+                        <Badge variant={g.scope === "organization" ? "outline" : "subtle"}>
+                          {g.scope === "organization" ? x.wholeOrg : g.productName}
+                        </Badge>
+                        <span className="text-fg-3 sm:w-36 sm:text-right">
+                          {x.since} <Time iso={g.grantedAt} />
+                        </span>
+                      </>
+                    }
+                    action={<RevokeAccessButton grant={g} />}
+                  />
                 ))}
               </Card>
             )}

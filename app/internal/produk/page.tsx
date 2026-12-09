@@ -12,6 +12,7 @@ import { Tr } from "@/components/app/i18n";
 import type { OrgSummary, Product } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 import { pageTitle } from "@/lib/i18n/metadata";
+import { ListRow } from "@/components/app/list-row";
 
 export const generateMetadata = pageTitle("Produk", "Products");
 
@@ -53,20 +54,21 @@ async function ProductList() {
   return (
     <Card className="overflow-hidden">
       {items.map((p) => (
-        <div
+        <ListRow
           key={p.id}
-          className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 text-sm last:border-b-0", p.archived && "text-fg-3")}
-        >
-          <div className="flex min-w-48 flex-1 flex-col">
-            <span className="font-medium">{p.name}</span>
-            <span className="font-mono text-xs text-fg-3">{p.slug}</span>
-          </div>
-          <Badge variant="outline">{x.productKind[p.kind]}</Badge>
-          {p.ownerOrg && <span className="text-xs text-fg-2">{x.ownedBy(p.ownerOrg.code)}</span>}
-          <span className="w-24 text-right text-xs text-fg-2 tabular">{x.orgCount(p.orgCount)}</span>
-          {p.archived && <Badge variant="muted">{x.archived}</Badge>}
-          <ProductDialog product={p} orgs={orgs} />
-        </div>
+          className={cn(p.archived && "text-fg-3")}
+          title={p.name}
+          subtitle={<span className="font-mono text-fg-3">{p.slug}</span>}
+          meta={
+            <>
+              <Badge variant="outline">{x.productKind[p.kind]}</Badge>
+              {p.ownerOrg && <span className="text-fg-2">{x.ownedBy(p.ownerOrg.code)}</span>}
+              <span className="text-fg-2 tabular sm:w-24 sm:text-right">{x.orgCount(p.orgCount)}</span>
+              {p.archived && <Badge variant="muted">{x.archived}</Badge>}
+            </>
+          }
+          action={<ProductDialog product={p} orgs={orgs} />}
+        />
       ))}
     </Card>
   );

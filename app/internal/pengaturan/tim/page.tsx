@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, PageBody, PageHeader } from "@/components/app/page-header";
+import { ListRow } from "@/components/app/list-row";
 import { RevokeAccessButton, TeamMemberDialog } from "@/components/admin/team-dialogs";
 import { ListSkeleton } from "@/components/tickets/ticket-list";
 import { requireSuperAdmin } from "@/lib/session";
@@ -49,25 +50,30 @@ async function TeamList() {
   return (
     <Card className="overflow-hidden">
       {items.map((m) => (
-        <div key={m.id} className={cn("flex flex-col gap-2 border-b border-line px-3 py-3 text-sm last:border-b-0", m.status === "inactive" && "text-fg-3")}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Avatar name={m.name} />
-            <div className="flex min-w-48 flex-1 flex-col">
-              <span className="font-medium">
-                {m.name}
-                {m.isSelf && <span className="font-normal text-fg-3"> ({d.users.you})</span>}
+        <ListRow
+          key={m.id}
+          className={cn("py-3", m.status === "inactive" && "text-fg-3")}
+          lead={<Avatar name={m.name} />}
+          title={
+            <>
+              {m.name}
+              {m.isSelf && <span className="font-normal text-fg-3"> ({d.users.you})</span>}
+            </>
+          }
+          subtitle={m.email}
+          meta={
+            <>
+              <Badge variant={m.role === "super_admin" ? "outline" : "subtle"}>{x.internalRole[m.role]}</Badge>
+              <span className="text-fg-2 tabular sm:w-28 sm:text-right">{x.openTickets(m.openTickets)}</span>
+              <span className="text-fg-3 sm:w-36 sm:text-right">
+                {m.status === "active" && m.lastLoginAt ? <>{d.users.lastLogin} <Time iso={m.lastLoginAt} /></> : d.users.status[m.status]}
               </span>
-              <span className="text-xs text-fg-2">{m.email}</span>
-            </div>
-            <Badge variant={m.role === "super_admin" ? "outline" : "subtle"}>{x.internalRole[m.role]}</Badge>
-            <span className="w-28 text-right text-xs text-fg-2 tabular">{x.openTickets(m.openTickets)}</span>
-            <span className="w-36 text-right text-xs text-fg-3">
-              {m.status === "active" && m.lastLoginAt ? <>{d.users.lastLogin} <Time iso={m.lastLoginAt} /></> : d.users.status[m.status]}
-            </span>
-            <TeamMemberDialog member={m} />
-          </div>
-          {m.role === "developer" && (
-            <div className="flex flex-wrap items-center gap-1.5 pl-11">
+            </>
+          }
+          action={<TeamMemberDialog member={m} />}
+          footer={
+            m.role === "developer" && (
+            <div className="flex flex-wrap items-center gap-1.5">
               {m.access.length === 0 ? (
                 <span className="text-xs text-fg-3">{x.noAccess}</span>
               ) : (
@@ -82,8 +88,9 @@ async function TeamList() {
                 ))
               )}
             </div>
-          )}
-        </div>
+            )
+          }
+        />
       ))}
     </Card>
   );
