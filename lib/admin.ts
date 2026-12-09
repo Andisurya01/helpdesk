@@ -83,6 +83,8 @@ export type OrgDetail = OrgSummary & {
   clientProducts: ClientProduct[];
   users: OrgUser[];
   availableProducts: { id: string; name: string; kind: ProductKind }[];
+  developerAccess: AccessGrant[];
+  developers: DeveloperOption[];
 };
 
 export type Product = {
@@ -95,6 +97,51 @@ export type Product = {
   archived: boolean;
   orgCount: number;
   createdAt: string;
+};
+
+// ---------- Tim internal dan akses developer ----------
+
+export type InternalRole = "super_admin" | "developer";
+
+export const INTERNAL_ROLE_LABEL: Record<InternalRole, string> = {
+  super_admin: "Super Admin",
+  developer: "Developer",
+};
+
+export const INTERNAL_ROLE_HINT: Record<InternalRole, string> = {
+  super_admin: "Semua hal: PT, produk, akun siapa pun, dan semua tiket.",
+  developer: "Hanya tiket di PT atau produk yang ditugaskan kepadanya.",
+};
+
+/** Satu akses aktif. scope "organization" = semua produk PT, "product" = satu Produk Klien. */
+export type AccessGrant = {
+  id: string;
+  scope: "organization" | "product";
+  organizationId: string;
+  orgCode: string;
+  orgName: string;
+  clientProductId: string | null;
+  productName: string | null;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  userStatus: UserStatus;
+  grantedAt: string;
+};
+
+export type DeveloperOption = { id: string; name: string; email: string; status: UserStatus };
+
+export type TeamMember = {
+  id: string;
+  name: string;
+  email: string;
+  role: InternalRole;
+  status: UserStatus;
+  lastLoginAt: string | null;
+  emailLocked: boolean;
+  isSelf: boolean;
+  openTickets: number;
+  access: AccessGrant[];
 };
 
 /** "PT, PT Lain" ↔ ["pt", "pt lain"]: domain email diketik dipisah koma atau spasi. */

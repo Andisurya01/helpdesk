@@ -26,7 +26,7 @@ import {
   type OrgUser,
 } from "@/lib/admin";
 
-function FormMessage({ text }: { text: string }) {
+export function FormMessage({ text }: { text: string }) {
   return text ? (
     <p role="alert" className="rounded-md border border-line-strong bg-sunken px-3 py-2 text-sm">
       {text}

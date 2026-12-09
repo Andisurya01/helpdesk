@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, Package, Users } from "lucide-react";
+import { ArrowLeft, KeyRound, Package, Users } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState, MetricCard, PageBody, Section } from "@/components/app/page-header";
 import { ClientProductDialog, UserDialog } from "@/components/admin/org-dialogs";
 import { OrgForm } from "@/components/admin/org-form";
+import { GrantAccessDialog, RevokeAccessButton } from "@/components/admin/team-dialogs";
 import { requireSuperAdmin } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import { CLIENT_ROLE_LABEL, ORG_STATUS_LABEL, PRODUCT_KIND_LABEL, USER_STATUS_LABEL, type OrgDetail } from "@/lib/admin";
@@ -62,6 +63,7 @@ async function Detail({ params }: Props) {
         <TabsList>
           <TabsTrigger value="produk">Produk</TabsTrigger>
           <TabsTrigger value="pengguna">Pengguna</TabsTrigger>
+          <TabsTrigger value="akses">Akses developer</TabsTrigger>
           <TabsTrigger value="profil">Profil PT</TabsTrigger>
         </TabsList>
 
@@ -128,6 +130,43 @@ async function Detail({ params }: Props) {
                       {u.status === "active" && u.lastLoginAt ? `Masuk ${formatDateTime(u.lastLoginAt)}` : USER_STATUS_LABEL[u.status]}
                     </span>
                     <UserDialog orgId={org.id} user={u} products={org.clientProducts} />
+                  </div>
+                ))}
+              </Card>
+            )}
+          </Section>
+        </TabsContent>
+
+        <TabsContent value="akses">
+          <Section
+            title="Akses developer"
+            description="Super Admin melihat semua PT. Developer hanya melihat tiket di cakupan yang diberikan di sini."
+            actions={<GrantAccessDialog orgId={org.id} developers={org.developers} products={org.clientProducts} />}
+          >
+            {org.developerAccess.length === 0 ? (
+              <EmptyState
+                icon={<KeyRound />}
+                title="Belum ada developer"
+                description={
+                  org.developers.length
+                    ? "Tiket PT ini saat ini hanya terlihat oleh Super Admin."
+                    : "Belum ada akun developer. Tambahkan dulu di Pengaturan → Tim dan akses."
+                }
+              />
+            ) : (
+              <Card className="overflow-hidden">
+                {org.developerAccess.map((g) => (
+                  <div key={g.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 text-sm last:border-b-0">
+                    <Avatar name={g.userName} />
+                    <div className="flex min-w-48 flex-1 flex-col">
+                      <span className="font-medium">{g.userName}</span>
+                      <span className="text-xs text-fg-2">{g.userEmail}</span>
+                    </div>
+                    <Badge variant={g.scope === "organization" ? "outline" : "subtle"}>
+                      {g.scope === "organization" ? "Seluruh PT" : g.productName}
+                    </Badge>
+                    <span className="w-36 text-right text-xs text-fg-3">Sejak {formatDateTime(g.grantedAt)}</span>
+                    <RevokeAccessButton grant={g} />
                   </div>
                 ))}
               </Card>
