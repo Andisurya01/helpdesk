@@ -144,6 +144,7 @@ export function CommandPalette({
   function go(item: Item | undefined) {
     if (!item) return;
     onOpenChange(false);
+    setQ("");
     router.push(item.href);
   }
 
@@ -160,7 +161,7 @@ export function CommandPalette({
     }
   }
 
-  const nothing = searched && !loading && res.tickets.length + res.products.length + res.orgs.length === 0;
+  const nothing = searched && !loading && items.length === 0;
 
   return (
     <DialogPrimitive.Root
