@@ -144,8 +144,13 @@ export function ClientProductDialog({
 
 // ---------- akun klien ----------
 
-/** Tambah atau ubah akun klien di satu PT. */
-export function UserDialog({ orgId, user, products }: { orgId: string; user?: OrgUser; products: ClientProduct[] }) {
+type ProductChoice = Pick<ClientProduct, "id" | "productName" | "status">;
+
+/**
+ * Tambah atau ubah akun klien di satu PT.
+ * Tanpa orgId = dipakai Admin Klien di portal (/org/users, PT diambil server dari sesi).
+ */
+export function UserDialog({ orgId, user, products }: { orgId?: string; user?: OrgUser; products: ProductChoice[] }) {
   const editing = !!user;
   const [open, setOpen] = React.useState(false);
   const [role, setRole] = React.useState<ClientRole>(user?.role ?? "member");
@@ -174,7 +179,10 @@ export function UserDialog({ orgId, user, products }: { orgId: string; user?: Or
       productIds: role === "admin" ? [] : productIds,
       status: active ? "active" : "inactive",
     };
-    const ok = editing ? await submit(`/admin/users/${user.id}`, body, "PUT") : await submit(`/admin/organizations/${orgId}/users`, body);
+    const base = orgId ? null : "/org/users";
+    const ok = editing
+      ? await submit(base ? `${base}/${user.id}` : `/admin/users/${user.id}`, body, "PUT")
+      : await submit(base ?? `/admin/organizations/${orgId}/users`, body);
     if (ok) setOpen(false);
   }
 
@@ -226,7 +234,9 @@ export function UserDialog({ orgId, user, products }: { orgId: string; user?: Or
                   Akses produk
                 </legend>
                 {activeProducts.length === 0 ? (
-                  <p className="text-sm text-fg-3">PT ini belum punya produk. Pasang produk dulu di tab Produk.</p>
+                  <p className="text-sm text-fg-3">
+                    {orgId ? "PT ini belum punya produk. Pasang produk dulu di tab Produk." : "PT Anda belum punya produk aktif. Hubungi Tim Support."}
+                  </p>
                 ) : (
                   activeProducts.map((p) => (
                     <div key={p.id} className="flex items-center gap-2">

@@ -19,7 +19,7 @@ const ITEMS: Item[] = [
   { title: "Label dan template balasan", description: "Label tiket dan template balasan dua bahasa.", superAdmin: true },
   { title: "Integrasi", description: "Telegram dan webhook Git.", superAdmin: true },
   { title: "Audit log", description: "Semua aksi penting, filter per pelaku dan PT.", superAdmin: true },
-  { title: "Profil dan notifikasi", description: "Nama, bahasa, zona waktu, dan preferensi notifikasi Anda." },
+  { href: "/internal/pengaturan/profil", title: "Profil dan notifikasi", description: "Nama Anda. Bahasa, zona waktu, dan notifikasi menyusul." },
 ];
 
 export default function PengaturanPage() {

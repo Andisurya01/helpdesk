@@ -151,3 +151,14 @@ export function parseDomains(s: string) {
     .map((d) => d.trim())
     .filter(Boolean);
 }
+
+/** Data halaman Pengguna di portal (GET /org/users, khusus Admin Klien). */
+export type OrgUsersView = {
+  maxUsers: number | null;
+  userCount: number;
+  adminCount: number;
+  maxAdmins: number;
+  allowedEmailDomains: string[];
+  users: OrgUser[];
+  products: { id: string; name: string }[];
+};
