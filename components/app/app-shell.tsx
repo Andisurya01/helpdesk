@@ -22,6 +22,10 @@ import {
 } from "@/components/ui/overlay";
 import { ThemeToggle } from "@/components/app/theme";
 import { NotificationBell } from "@/components/app/notification-bell";
+import { CommandPalette, useCommandPalette } from "@/components/app/command-palette";
+import { useI18n } from "@/components/app/i18n";
+import { apiSend } from "@/lib/client-api";
+import type { Locale } from "@/lib/i18n/dict";
 import { activeHref, fallbackLabel, internalNav, portalNav, type NavConfig, type NavItem } from "@/lib/nav";
 import { setStoredValue, useMediaQuery, useStoredValue } from "@/lib/use-browser-state";
 import { cn } from "@/lib/utils";
@@ -36,6 +40,12 @@ async function logout() {
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/masuk");
   }
+}
+
+/** Ganti bahasa dari menu akun, lalu muat ulang supaya data user yang tersimpan di memori ikut segar. */
+async function switchLanguage(name: string, locale: Locale) {
+  const res = await apiSend("/me/profile", { name, locale }, "PUT");
+  if (res.ok) window.location.reload();
 }
 
 const COLLAPSE_KEY = "hd-sidebar";
@@ -57,6 +67,7 @@ type AppShellProps = {
 };
 
 export function AppShell({ variant, role, identity, user, children }: AppShellProps) {
+  const { d, tr, locale } = useI18n();
   const config = variant === "portal" ? portalNav : internalNav;
   const pathname = usePathname();
   const current = activeHref(pathname, config);
@@ -71,6 +82,11 @@ export function AppShell({ variant, role, identity, user, children }: AppShellPr
   const toggleCollapse = () => setStoredValue(COLLAPSE_KEY, collapsed ? "false" : "true");
 
   const sidebarProps = { config, role, identity, current, variant };
+  const palette = useCommandPalette();
+  const pages = React.useMemo(
+    () => [...config.main.flatMap((s) => s.items), ...config.footer].filter((i) => !i.roles || i.roles.includes(role)),
+    [config, role],
+  );
 
   return (
     <TooltipProvider>
@@ -80,12 +96,12 @@ export function AppShell({ variant, role, identity, user, children }: AppShellPr
         className="flex min-h-dvh bg-page text-fg"
       >
         <aside
-          aria-label="Navigasi utama"
+          aria-label={d.shell.mainNav}
           className="sticky top-0 hidden h-dvh w-(--sidebar-w) shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-200 md:flex collapsed:w-(--sidebar-w-collapsed)"
         >
           <SidebarBody {...sidebarProps} collapsed={collapsed}>
             <NavButton
-              label={collapsed ? "Lebarkan" : "Ciutkan"}
+              label={collapsed ? d.shell.expand : d.shell.collapse}
               icon={collapsed ? PanelLeftOpen : PanelLeftClose}
               collapsed={collapsed}
               onClick={toggleCollapse}
@@ -95,7 +111,7 @@ export function AppShell({ variant, role, identity, user, children }: AppShellPr
 
         <Dialog open={drawerOpen && isMobile} onOpenChange={setDrawerOpen}>
           <SheetContent side="left" aria-describedby={undefined}>
-            <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="sr-only">{d.shell.menu}</DialogPrimitive.Title>
             <SidebarBody {...sidebarProps} collapsed={false} onNavigate={() => setDrawerOpen(false)} />
           </SheetContent>
         </Dialog>
@@ -110,24 +126,27 @@ export function AppShell({ variant, role, identity, user, children }: AppShellPr
             >
               <PanelLeft />
             </Button>
-            <nav aria-label="Lokasi" className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm text-fg-2">
-              <span className="hidden sm:inline">{variant === "portal" ? identity.title : "Internal"}</span>
+            <nav aria-label={d.shell.location} className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm text-fg-2">
+              <span className="hidden sm:inline">{variant === "portal" ? identity.title : d.shell.internal}</span>
               <ChevronRight className="hidden size-3.5 text-fg-3 sm:block" />
-              <span className="truncate font-medium text-fg">{current?.label ?? fallbackLabel(pathname)}</span>
+              <span className="truncate font-medium text-fg">{current ? tr(current.label) : fallbackLabel(pathname)}</span>
             </nav>
             <button
               type="button"
               className="ml-auto flex h-control-sm items-center gap-2 rounded-md border border-line bg-surface px-2 text-fg-3 hover:border-line-strong sm:w-60 sm:pl-2.5"
-              aria-label="Cari"
+              aria-label={d.shell.search}
+              aria-keyshortcuts="Control+K"
+              onClick={() => palette.setOpen(true)}
             >
               <Search className="size-4" />
-              <span className="hidden text-sm sm:inline">{variant === "portal" ? "Cari tiket" : "Cari tiket, PT, produk"}</span>
+              <span className="hidden text-sm sm:inline">{variant === "portal" ? d.shell.searchPortal : d.shell.searchInternal}</span>
               <Kbd className="ml-auto hidden sm:inline-flex">Ctrl K</Kbd>
             </button>
+            <CommandPalette open={palette.open} onOpenChange={palette.setOpen} variant={variant} pages={pages} />
             <ThemeToggle />
             <NotificationBell allHref={variant === "portal" ? "/notifikasi" : "/internal/notifikasi"} />
             <DropdownMenu>
-              <DropdownMenuTrigger className="rounded-full focus-visible:shadow-ring" aria-label="Menu akun">
+              <DropdownMenuTrigger className="rounded-full focus-visible:shadow-ring" aria-label={d.shell.accountMenu}>
                 <Avatar name={user.name} src={user.avatarUrl} />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -136,13 +155,13 @@ export function AppShell({ variant, role, identity, user, children }: AppShellPr
                   {user.email}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem disabled>
+                <DropdownMenuItem onSelect={() => void switchLanguage(user.name, locale === "id" ? "en" : "id")}>
                   <Languages />
-                  Bahasa: Indonesia
+                  {locale === "id" ? "English" : "Bahasa Indonesia"}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={logout}>
                   <LogOut />
-                  Keluar
+                  {d.shell.logout}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -174,6 +193,7 @@ function SidebarBody({
   onNavigate?: () => void;
   children?: React.ReactNode;
 }) {
+  const { tr } = useI18n();
   const allowed = (i: NavItem) => !i.roles || i.roles.includes(role);
   const label = "collapsed:hidden";
 
@@ -203,7 +223,7 @@ function SidebarBody({
         return (
           <div key={si} className="flex flex-col gap-0.5">
             {section.label && (
-              <div className={cn("whitespace-nowrap px-2 pb-1 pt-3 text-xs text-fg-3", label)}>{section.label}</div>
+              <div className={cn("whitespace-nowrap px-2 pb-1 pt-3 text-xs text-fg-3", label)}>{tr(section.label)}</div>
             )}
             {section.label && <div className="mx-2 my-2 hidden h-px bg-line collapsed:block" />}
             {items.map((item) => (
@@ -237,17 +257,19 @@ function NavLink({
   onNavigate?: () => void;
 }) {
   const Icon = item.icon;
+  const { tr } = useI18n();
+  const text = tr(item.label);
   return (
-    <Tooltip content={item.label} disabled={!collapsed}>
+    <Tooltip content={text} disabled={!collapsed}>
       <Link
         href={item.href}
         onClick={onNavigate}
-        aria-label={item.label}
+        aria-label={text}
         aria-current={active ? "page" : undefined}
         className={navItemClass}
       >
         <Icon />
-        <span className="collapsed:hidden">{item.label}</span>
+        <span className="collapsed:hidden">{text}</span>
       </Link>
     </Tooltip>
   );
