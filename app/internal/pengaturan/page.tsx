@@ -18,7 +18,7 @@ type Item = { key: string; href?: string; superAdmin?: boolean };
 // Judul dan keterangan ada di kamus (internal.settingsItems).
 const ITEMS: Item[] = [
   { key: "team", href: "/internal/pengaturan/tim", superAdmin: true },
-  { key: "sla", superAdmin: true },
+  { key: "sla", href: "/internal/pengaturan/sla", superAdmin: true },
   { key: "rules", superAdmin: true },
   { key: "labels", superAdmin: true },
   { key: "integrations", superAdmin: true },
