@@ -11,8 +11,9 @@ import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import { formatDuration, PERIOD_LABEL, type InternalDashboard } from "@/lib/dashboard";
 import type { TicketStatus } from "@/lib/ticket-status";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Dashboard" };
+export const generateMetadata = pageTitle("Dashboard", "Dashboard");
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

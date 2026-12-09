@@ -9,8 +9,9 @@ import { ListSkeleton } from "@/components/tickets/ticket-list";
 import { requireSuperAdmin } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import { ORG_STATUS_LABEL, type OrgSummary } from "@/lib/admin";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Klien" };
+export const generateMetadata = pageTitle("Klien", "Clients");
 
 export default function KlienPage() {
   return (

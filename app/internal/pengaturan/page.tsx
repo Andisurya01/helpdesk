@@ -6,8 +6,9 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/feedback";
 import { PageBody, PageHeader } from "@/components/app/page-header";
 import { getCurrentUser } from "@/lib/session";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Pengaturan" };
+export const generateMetadata = pageTitle("Pengaturan", "Settings");
 
 type Item = { href?: string; title: string; description: string; superAdmin?: boolean };
 

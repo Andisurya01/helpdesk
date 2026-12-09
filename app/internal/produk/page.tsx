@@ -9,8 +9,9 @@ import { requireSuperAdmin } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import { PRODUCT_KIND_LABEL, type OrgSummary, type Product } from "@/lib/admin";
 import { cn } from "@/lib/utils";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Produk" };
+export const generateMetadata = pageTitle("Produk", "Products");
 
 export default function ProdukPage() {
   return (

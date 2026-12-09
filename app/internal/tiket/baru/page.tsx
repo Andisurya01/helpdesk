@@ -4,8 +4,9 @@ import { PageBody, PageHeader } from "@/components/app/page-header";
 import { TicketForm } from "@/components/tickets/ticket-form";
 import { apiGet } from "@/lib/server-api";
 import type { ProductOption } from "@/lib/tickets";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Buat tiket" };
+export const generateMetadata = pageTitle("Buat tiket", "New ticket");
 
 export default function BuatTiketInternalPage() {
   return (

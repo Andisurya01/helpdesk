@@ -8,7 +8,7 @@ import { Field } from "@/components/ui/field";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { FormMessage } from "@/components/admin/org-dialogs";
 import { useSubmit } from "@/components/admin/use-submit";
-import { useI18n } from "@/components/app/i18n";
+import { rememberLocale, useI18n } from "@/components/app/i18n";
 import type { Me } from "@/lib/api";
 import { LOCALE_LABEL, LOCALES } from "@/lib/i18n/dict";
 import { TIMEZONES } from "@/lib/i18n/format";
@@ -30,7 +30,10 @@ export function ProfileForm({ me }: { me: Me }) {
     const body = { name: String(f.get("name") ?? ""), locale: String(f.get("locale")), timezone: String(f.get("timezone")) };
     if (!(await submit("/me/profile", body, "PUT"))) return;
     // Bahasa/zona berubah: muat ulang supaya seluruh halaman (dan data user di memori) ikut berganti.
-    if (body.locale !== me.user.locale || body.timezone !== me.user.timezone) window.location.reload();
+    if (body.locale !== me.user.locale || body.timezone !== me.user.timezone) {
+      rememberLocale(body.locale);
+      window.location.reload();
+    }
     else setSaved(true);
   }
 

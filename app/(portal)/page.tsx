@@ -16,8 +16,9 @@ import { apiGet } from "@/lib/server-api";
 import type { ClientHome } from "@/lib/dashboard";
 import type { TicketCounts, TicketList } from "@/lib/tickets";
 import type { TicketStatus } from "@/lib/ticket-status";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Beranda" };
+export const generateMetadata = pageTitle("Beranda", "Home");
 
 export default function BerandaPage() {
   return (

@@ -16,8 +16,9 @@ import { apiGet } from "@/lib/server-api";
 import { CLIENT_ROLE_LABEL, ORG_STATUS_LABEL, PRODUCT_KIND_LABEL, USER_STATUS_LABEL, type OrgDetail } from "@/lib/admin";
 import { Time } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Detail PT" };
+export const generateMetadata = pageTitle("Detail PT", "Company details");
 
 type Props = { params: Promise<{ id: string }> };
 

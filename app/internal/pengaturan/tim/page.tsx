@@ -13,8 +13,9 @@ import { apiGet } from "@/lib/server-api";
 import { INTERNAL_ROLE_LABEL, USER_STATUS_LABEL, type TeamMember } from "@/lib/admin";
 import { Time } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Tim dan akses" };
+export const generateMetadata = pageTitle("Tim dan akses", "Team and access");
 
 export default function TimPage() {
   return (

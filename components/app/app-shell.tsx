@@ -23,7 +23,7 @@ import {
 import { ThemeToggle } from "@/components/app/theme";
 import { NotificationBell } from "@/components/app/notification-bell";
 import { CommandPalette, useCommandPalette } from "@/components/app/command-palette";
-import { useI18n } from "@/components/app/i18n";
+import { rememberLocale, useI18n } from "@/components/app/i18n";
 import { apiSend } from "@/lib/client-api";
 import type { Locale } from "@/lib/i18n/dict";
 import { activeHref, fallbackLabel, internalNav, portalNav, type NavConfig, type NavItem } from "@/lib/nav";
@@ -45,7 +45,9 @@ async function logout() {
 /** Ganti bahasa dari menu akun, lalu muat ulang supaya data user yang tersimpan di memori ikut segar. */
 async function switchLanguage(name: string, locale: Locale) {
   const res = await apiSend("/me/profile", { name, locale }, "PUT");
-  if (res.ok) window.location.reload();
+  if (!res.ok) return;
+  rememberLocale(locale);
+  window.location.reload();
 }
 
 const COLLAPSE_KEY = "hd-sidebar";

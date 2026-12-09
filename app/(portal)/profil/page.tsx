@@ -7,8 +7,9 @@ import { NotificationPreferences } from "@/components/account/notification-prefe
 import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import type { NotificationPreference } from "@/lib/notifications";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Profil" };
+export const generateMetadata = pageTitle("Profil", "Profile");
 
 export default function ProfilPage() {
   return (
