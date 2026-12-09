@@ -132,7 +132,8 @@ export function DialogContent({
       <Overlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-120 -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-line bg-raised shadow-lg focus:outline-none",
+          "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-120 -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border border-line bg-raised shadow-lg focus:outline-none [&>form]:flex [&>form]:min-h-0 [&>form]:flex-col",
+          // Form pembungkus Body + Footer ikut flex supaya isi panjang bisa di-scroll dan tombol tetap terlihat.
           className,
         )}
         {...props}
@@ -150,7 +151,7 @@ export function DialogContent({
 }
 
 export function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-3 overflow-y-auto p-5 pr-12", className)} {...props} />;
+  return <div className={cn("flex min-h-0 flex-col gap-3 overflow-y-auto p-5 pr-12", className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
