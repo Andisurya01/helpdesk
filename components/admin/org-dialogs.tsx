@@ -17,9 +17,8 @@ import {
 } from "@/components/ui/overlay";
 import { useSubmit } from "@/components/admin/use-submit";
 import { InviteNotice } from "@/components/admin/invite-notice";
+import { useI18n } from "@/components/app/i18n";
 import {
-  CLIENT_ROLE_HINT,
-  CLIENT_ROLE_LABEL,
   PRODUCT_KIND_LABEL,
   type ClientProduct,
   type ClientRole,
@@ -152,6 +151,7 @@ type ProductChoice = Pick<ClientProduct, "id" | "productName" | "status">;
  * Tanpa orgId = dipakai Admin Klien di portal (/org/users, PT diambil server dari sesi).
  */
 export function UserDialog({ orgId, user, products }: { orgId?: string; user?: OrgUser; products: ProductChoice[] }) {
+  const { d } = useI18n();
   const editing = !!user;
   const [open, setOpen] = React.useState(false);
   const [role, setRole] = React.useState<ClientRole>(user?.role ?? "member");
@@ -191,42 +191,40 @@ export function UserDialog({ orgId, user, products }: { orgId?: string; user?: O
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         {editing ? (
-          <Button size="icon-sm" variant="ghost" aria-label={`Ubah ${user.name}`}>
+          <Button size="icon-sm" variant="ghost" aria-label={d.users.edit(user.name)}>
             <Pencil />
           </Button>
         ) : (
           <Button size="sm">
             <Plus />
-            Tambah pengguna
+            {d.users.add}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} noValidate>
           <DialogBody>
-            <DialogTitle>{editing ? user.name : "Tambah pengguna"}</DialogTitle>
+            <DialogTitle>{editing ? user.name : d.users.add}</DialogTitle>
             <DialogDescription>
-              {editing
-                ? "Perubahan peran dan akses langsung berlaku."
-                : "Undangan dikirim ke email ini. Pengguna masuk dengan akun Google yang memakai email ini, atau lewat tautan di email."}
+              {editing ? d.users.editHint : d.users.addHint}
             </DialogDescription>
             <FormMessage text={message} />
-            <Field label="Nama" htmlFor="name" error={fields.name}>
+            <Field label={d.users.name} htmlFor="name" error={fields.name}>
               <Input {...control("name")} name="name" defaultValue={user?.name} />
             </Field>
             <Field
-              label="Email"
+              label={d.users.email}
               htmlFor="email"
               error={fields.email}
-              help={user?.emailLocked ? "Sudah terhubung ke akun Google, tidak bisa diubah." : undefined}
+              help={user?.emailLocked ? d.users.emailLocked : undefined}
             >
               <Input {...control("email")} name="email" type="email" defaultValue={user?.email} disabled={user?.emailLocked} />
             </Field>
-            <Field label="Peran" htmlFor="role" error={fields.role} help={CLIENT_ROLE_HINT[role]}>
+            <Field label={d.users.roleField} htmlFor="role" error={fields.role} help={d.users.roleHint[role]}>
               <NativeSelect {...control("role")} value={role} onChange={(e) => setRole(e.target.value as ClientRole)}>
-                {(Object.keys(CLIENT_ROLE_LABEL) as ClientRole[]).map((r) => (
+                {(["admin", "member", "viewer"] as ClientRole[]).map((r) => (
                   <option key={r} value={r}>
-                    {CLIENT_ROLE_LABEL[r]}
+                    {d.users.role[r]}
                   </option>
                 ))}
               </NativeSelect>
@@ -234,11 +232,11 @@ export function UserDialog({ orgId, user, products }: { orgId?: string; user?: O
             {role !== "admin" && (
               <fieldset className="flex flex-col gap-2">
                 <legend id="productIds" tabIndex={-1} className="mb-1 text-sm font-medium">
-                  Akses produk
+                  {d.users.productAccess}
                 </legend>
                 {activeProducts.length === 0 ? (
                   <p className="text-sm text-fg-3">
-                    {orgId ? "PT ini belum punya produk. Pasang produk dulu di tab Produk." : "PT Anda belum punya produk aktif. Hubungi Tim Support."}
+                    {orgId ? d.users.orgNoProducts : d.users.myOrgNoProducts}
                   </p>
                 ) : (
                   activeProducts.map((p) => (
@@ -263,17 +261,17 @@ export function UserDialog({ orgId, user, products }: { orgId?: string; user?: O
             {editing && (
               <div className="flex items-center gap-2">
                 <Switch id="user-active" checked={active} onCheckedChange={setActive} />
-                <Label htmlFor="user-active">Akun aktif</Label>
-                {!active && user.status !== "inactive" && <span className="text-xs text-fg-2">Semua sesinya akan langsung dicabut.</span>}
+                <Label htmlFor="user-active">{d.users.accountActive}</Label>
+                {!active && user.status !== "inactive" && <span className="text-xs text-fg-2">{d.users.sessionsRevoked}</span>}
               </div>
             )}
           </DialogBody>
           <DialogFooter>
             <Button type="button" onClick={() => setOpen(false)}>
-              Batal
+              {d.common.cancel}
             </Button>
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Menyimpan…" : editing ? "Simpan" : "Tambah"}
+              {pending ? d.common.saving : editing ? d.common.save : d.users.addButton}
             </Button>
           </DialogFooter>
         </form>

@@ -3,20 +3,16 @@ import Link from "next/link";
 import { Plus, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageBody, PageHeader } from "@/components/app/page-header";
-import {
-  apiListQuery,
-  ListFilters,
-  ListSkeleton,
-  Pagination,
-  readParams,
-  TicketRows,
-  ViewTabs,
-} from "@/components/tickets/ticket-list";
+import { ListFilters, ListSkeleton, Pagination, TicketRows, ViewTabs } from "@/components/tickets/ticket-list";
+import { apiListQuery, readParams } from "@/lib/ticket-params";
 import { getCurrentUser } from "@/lib/session";
+import { getI18n } from "@/lib/i18n/server";
+import { Tr } from "@/components/app/i18n";
 import { apiGet } from "@/lib/server-api";
 import type { ProductOption, TicketCounts, TicketList } from "@/lib/tickets";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Tiket" };
+export const generateMetadata = pageTitle("Tiket", "Tickets");
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -24,8 +20,8 @@ export default function TiketPage({ searchParams }: Props) {
   return (
     <PageBody>
       <PageHeader
-        title="Tiket"
-        description="Semua laporan perusahaan Anda yang bisa Anda lihat."
+        title={<Tr k="ticket.title" />}
+        description={<Tr k="ticket.listDescription" />}
         actions={
           <Suspense fallback={null}>
             <NewTicketButton />
@@ -47,7 +43,7 @@ async function NewTicketButton() {
     <Button variant="primary" asChild>
       <Link href="/tiket/baru">
         <Plus />
-        Laporkan masalah
+        <Tr k="ticket.newTitle" />
       </Link>
     </Button>
   );
@@ -60,6 +56,7 @@ async function TicketListSection({ searchParams }: Props) {
     apiGet<TicketCounts>("/tickets/counts"),
     apiGet<{ items: ProductOption[] }>("/tickets/products"),
   ]);
+  const { d } = await getI18n();
   const filtered = !!(params.q || params.product);
   return (
     <div className="flex flex-col gap-3">
@@ -67,10 +64,10 @@ async function TicketListSection({ searchParams }: Props) {
         basePath="/tiket"
         params={params}
         views={[
-          { key: "open", label: "Aktif", count: counts.open },
-          { key: "waiting", label: "Perlu tindakan", count: counts.waitingOnClient, view: "waiting" },
-          { key: "closed", label: "Selesai", view: "closed" },
-          { key: "all", label: "Semua", view: "all" },
+          { key: "open", label: d.ticket.viewOpen, count: counts.open },
+          { key: "waiting", label: d.ticket.viewWaiting, count: counts.waitingOnClient, view: "waiting" },
+          { key: "closed", label: d.ticket.viewClosed, view: "closed" },
+          { key: "all", label: d.ticket.viewAll, view: "all" },
         ]}
       />
       <ListFilters basePath="/tiket" params={params} products={products.items} />
@@ -81,8 +78,8 @@ async function TicketListSection({ searchParams }: Props) {
         empty={
           <EmptyState
             icon={<Ticket />}
-            title={filtered ? "Tidak ada tiket yang cocok" : "Belum ada tiket di sini"}
-            description={filtered ? "Coba kata kunci atau produk lain." : "Laporan yang Anda kirim akan muncul di daftar ini."}
+            title={filtered ? d.ticket.noMatch : d.ticket.emptyList}
+            description={filtered ? d.ticket.noMatchHint : d.ticket.emptyListHint}
           />
         }
       />

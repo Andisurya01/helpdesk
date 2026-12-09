@@ -22,12 +22,6 @@ export const CLIENT_ROLE_LABEL: Record<ClientRole, string> = {
   viewer: "Pemantau",
 };
 
-export const CLIENT_ROLE_HINT: Record<ClientRole, string> = {
-  admin: "Kelola akun PT, lihat semua tiket, setujui estimasi. Maksimal 2 per PT.",
-  member: "Buat dan ikuti tiket di produk yang dipilih.",
-  viewer: "Hanya melihat tiket di produk yang dipilih.",
-};
-
 export const USER_STATUS_LABEL: Record<UserStatus, string> = {
   invited: "Belum pernah masuk",
   active: "Aktif",

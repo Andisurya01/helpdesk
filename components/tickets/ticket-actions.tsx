@@ -14,7 +14,8 @@ import { apiSend, withFiles } from "@/lib/client-api";
 import { AttachmentPicker, useAttachments } from "@/components/tickets/attachments";
 import { useMentions } from "@/components/tickets/mentions";
 import { PRIORITIES, PRIORITY_LABEL, statusDisplay, type Priority, type TicketStatus } from "@/lib/ticket-status";
-import { CANCEL_REASON_LABEL, type Option, type TicketPermissions } from "@/lib/tickets";
+import { type Option, type TicketPermissions } from "@/lib/tickets";
+import { useI18n } from "@/components/app/i18n";
 
 const path = (no: string, rest: string) => `/tickets/${encodeURIComponent(no)}${rest}`;
 
@@ -53,6 +54,7 @@ export function ReplyComposer({
   /** Anggota tim yang bisa di-mention di catatan internal (yang boleh melihat tiket ini). */
   people?: Option[];
 }) {
+  const { d } = useI18n();
   const [mode, setMode] = React.useState<"public" | "internal">("public");
   const [body, setBody] = React.useState("");
   const { run, pending, error, fields } = useMutation();
@@ -76,26 +78,26 @@ export function ReplyComposer({
       <CardContent className="flex flex-col gap-3 py-3">
         {canInternal && (
           <Segmented
-            aria-label="Jenis pesan"
+            aria-label={d.ticket.messageKind}
             value={mode}
             onValueChange={setMode}
             options={[
-              { value: "public", label: "Balas klien" },
-              { value: "internal", label: "Catatan internal" },
+              { value: "public", label: d.ticket.replyClient },
+              { value: "internal", label: d.ticket.internalNote },
             ]}
           />
         )}
         <Textarea
           {...mentionProps}
-          aria-label={internal ? "Catatan internal" : "Balasan"}
+          aria-label={internal ? d.ticket.internalNote : d.ticket.reply}
           placeholder={
             internal
               ? people.length > 0
-                ? "Hanya terlihat tim internal. Ketik @ untuk menyebut anggota tim"
-                : "Hanya terlihat tim internal"
+                ? d.ticket.internalHintMention
+                : d.ticket.internalHint
               : canInternal
-                ? "Klien melihat balasan ini atas nama Tim Support"
-                : "Tulis balasan"
+                ? d.ticket.asSupport
+                : d.ticket.writeReply
           }
           value={body}
           onChange={(e) => {
@@ -118,10 +120,10 @@ export function ReplyComposer({
               {fields.body || error}
             </p>
           )}
-          <span className="ml-auto hidden text-xs text-fg-3 sm:inline">Tempel screenshot dengan Ctrl+V · Ctrl+Enter untuk kirim</span>
+          <span className="ml-auto hidden text-xs text-fg-3 sm:inline">{d.ticket.pasteHint}</span>
           <Button variant="primary" onClick={submit} disabled={pending || !canSend}>
             {internal ? <Lock /> : <Send />}
-            {pending ? "Mengirim…" : internal ? "Simpan catatan" : "Kirim"}
+            {pending ? d.ticket.sending : internal ? d.ticket.saveNote : d.ticket.send}
           </Button>
         </div>
       </CardContent>
@@ -141,6 +143,7 @@ export function ClientActions({
   status: TicketStatus;
   permissions: TicketPermissions;
 }) {
+  const { d } = useI18n();
   const { run, pending, error } = useMutation();
   const can = (s: TicketStatus) => permissions.transitions.includes(s);
   const uat = status === "ready_for_uat" && can("resolved");
@@ -150,17 +153,17 @@ export function ClientActions({
       {status === "need_info" && permissions.reply && (
         <Banner variant="attention">
           <MessageSquare />
-          <span className="flex-1">Tim Support menunggu jawaban Anda. Balas di kolom bawah.</span>
+          <span className="flex-1">{d.ticket.waitingAnswer}</span>
         </Banner>
       )}
       {status === "awaiting_approval" && (
-        <Banner variant="quiet">Estimasi sedang menunggu persetujuan Admin perusahaan Anda.</Banner>
+        <Banner variant="quiet">{d.ticket.awaitingApproval}</Banner>
       )}
       {uat && (
         <div className="flex flex-col gap-3 rounded-lg border border-primary bg-primary p-4 text-on-primary">
           <div>
-            <p className="font-medium">Perbaikan sudah selesai. Silakan dicek.</p>
-            <p className="text-sm opacity-80">Coba lagi langkah yang tadi bermasalah, lalu beri tahu kami hasilnya.</p>
+            <p className="font-medium">{d.ticket.uatTitle}</p>
+            <p className="text-sm opacity-80">{d.ticket.uatHint}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -169,18 +172,18 @@ export function ClientActions({
               onClick={() => run(path(ticketNo, "/status"), { status: "resolved" })}
             >
               <Check />
-              Sudah beres
+              {d.ticket.uatOk}
             </Button>
             <NoteDialog
               ticketNo={ticketNo}
               to="in_progress"
-              title="Masih bermasalah"
-              description="Ceritakan apa yang masih terjadi supaya tim bisa langsung memperbaikinya."
-              confirm="Kirim ke tim"
+              title={d.ticket.uatNotOk}
+              description={d.ticket.uatNotOkHint}
+              confirm={d.ticket.sendToTeam}
               trigger={
                 <Button variant="ghost" className="text-on-primary hover:bg-[color-mix(in_srgb,var(--on-primary)_12%,transparent)] hover:text-on-primary">
                   <RotateCcw />
-                  Masih bermasalah
+                  {d.ticket.uatNotOk}
                 </Button>
               }
             />
@@ -197,13 +200,13 @@ export function ClientActions({
           <NoteDialog
             ticketNo={ticketNo}
             to="resolved"
-            title="Tutup tiket"
-            description="Tiket ditutup dan tidak dikerjakan lagi. Tuliskan alasannya, mis. “ternyata bukan masalah”."
-            confirm="Tutup tiket"
+            title={d.ticket.close}
+            description={d.ticket.closeHint}
+            confirm={d.ticket.close}
             trigger={
               <Button size="sm" variant="ghost">
                 <X />
-                Tutup tiket
+                {d.ticket.close}
               </Button>
             }
           />
@@ -228,6 +231,7 @@ function NoteDialog({
   confirm: string;
   trigger: React.ReactNode;
 }) {
+  const { d } = useI18n();
   const [open, setOpen] = React.useState(false);
   const [note, setNote] = React.useState("");
   const { run, pending, error, fields } = useMutation();
@@ -238,12 +242,12 @@ function NoteDialog({
         <DialogBody>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
-          <Field label="Keterangan" htmlFor="status-note" error={fields.note || error}>
+          <Field label={d.ticket.note} htmlFor="status-note" error={fields.note || error}>
             <Textarea id="status-note" rows={4} value={note} onChange={(e) => setNote(e.target.value)} aria-invalid={!!fields.note || undefined} />
           </Field>
         </DialogBody>
         <DialogFooter>
-          <Button onClick={() => setOpen(false)}>Batal</Button>
+          <Button onClick={() => setOpen(false)}>{d.common.cancel}</Button>
           <Button
             variant="primary"
             disabled={pending || !note.trim()}
@@ -254,7 +258,7 @@ function NoteDialog({
               }
             }}
           >
-            {pending ? "Mengirim…" : confirm}
+            {pending ? d.ticket.sending : confirm}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -281,6 +285,7 @@ export function InternalProperties({
   assignees: Option[];
   meId: string;
 }) {
+  const { d, locale } = useI18n();
   const [to, setTo] = React.useState<TicketStatus | "">("");
   const [note, setNote] = React.useState("");
   const [reason, setReason] = React.useState("invalid");
@@ -301,25 +306,25 @@ export function InternalProperties({
   return (
     <Card>
       <CardContent className="flex flex-col gap-4 py-4">
-        <Field label="Status" htmlFor="prop-status" error={status$.fields.note || status$.error}>
+        <Field label={d.ticket.status} htmlFor="prop-status" error={status$.fields.note || status$.error}>
           <div className="flex flex-col gap-2">
             <p className="text-sm">
-              Sekarang: <span className="font-medium">{statusDisplay(status, "internal").label}</span>
-              <span className="text-fg-3"> · klien melihat “{statusDisplay(status, "client").label}”</span>
+              {d.ticket.now}: <span className="font-medium">{statusDisplay(status, "internal", locale).label}</span>
+              <span className="text-fg-3"> · {d.ticket.clientSees(statusDisplay(status, "client", locale).label)}</span>
             </p>
             {permissions.transitions.length > 0 && (
               <NativeSelect id="prop-status" value={to} onChange={(e) => setTo(e.target.value as TicketStatus)}>
-                <option value="">Pindahkan ke…</option>
+                <option value="">{d.ticket.moveTo}</option>
                 {permissions.transitions.map((s) => (
                   <option key={s} value={s}>
-                    {statusDisplay(s, "internal").label}
+                    {statusDisplay(s, "internal", locale).label}
                   </option>
                 ))}
               </NativeSelect>
             )}
             {to === "cancelled" && (
-              <NativeSelect aria-label="Alasan pembatalan" value={reason} onChange={(e) => setReason(e.target.value)}>
-                {Object.entries(CANCEL_REASON_LABEL).map(([k, v]) => (
+              <NativeSelect aria-label={d.ticket.cancelReasonLabel} value={reason} onChange={(e) => setReason(e.target.value)}>
+                {Object.entries(d.ticket.cancelReason).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
                   </option>
@@ -329,14 +334,14 @@ export function InternalProperties({
             {to && (
               <>
                 <Textarea
-                  aria-label="Pesan ke klien"
-                  placeholder={to === "need_info" ? "Pertanyaan untuk klien (disarankan)" : "Pesan ke klien (opsional, terlihat klien)"}
+                  aria-label={d.ticket.messageToClient}
+                  placeholder={to === "need_info" ? d.ticket.questionForClient : d.ticket.optionalMessage}
                   rows={3}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                 />
                 <Button variant="primary" onClick={applyStatus} disabled={status$.pending}>
-                  {status$.pending ? "Menyimpan…" : `Ubah ke ${statusDisplay(to, "internal").label}`}
+                  {status$.pending ? d.common.saving : d.ticket.changeTo(statusDisplay(to, "internal", locale).label)}
                 </Button>
               </>
             )}
@@ -344,7 +349,7 @@ export function InternalProperties({
         </Field>
 
         {permissions.assign && (
-          <Field label="Penanggung jawab" htmlFor="prop-assignee" error={assign$.fields.assigneeId || assign$.error}>
+          <Field label={d.ticket.assignee} htmlFor="prop-assignee" error={assign$.fields.assigneeId || assign$.error}>
             <div className="flex gap-2">
               <NativeSelect
                 id="prop-assignee"
@@ -352,18 +357,18 @@ export function InternalProperties({
                 disabled={assign$.pending}
                 onChange={(e) => assign$.run(path(ticketNo, "/assign"), { assigneeId: e.target.value || null })}
               >
-                <option value="">Belum di-assign</option>
+                <option value="">{d.ticket.unassigned}</option>
                 {assignees.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
-                    {a.id === meId ? " (saya)" : ""}
+                    {a.id === meId ? ` (${d.ticket.me})` : ""}
                   </option>
                 ))}
               </NativeSelect>
               {canTakeIt && (
                 <Button disabled={assign$.pending} onClick={() => assign$.run(path(ticketNo, "/assign"), { assigneeId: meId })}>
                   <Hand />
-                  Ambil
+                  {d.ticket.take}
                 </Button>
               )}
             </div>
@@ -371,7 +376,7 @@ export function InternalProperties({
         )}
 
         {permissions.editPriority && (
-          <Field label="Prioritas" htmlFor="prop-priority" error={priority$.fields.priority || priority$.error}>
+          <Field label={d.ticket.priority} htmlFor="prop-priority" error={priority$.fields.priority || priority$.error}>
             <NativeSelect
               id="prop-priority"
               value={priority}
@@ -380,7 +385,7 @@ export function InternalProperties({
             >
               {PRIORITIES.map((p) => (
                 <option key={p} value={p}>
-                  {PRIORITY_LABEL[p].id}
+                  {PRIORITY_LABEL[p][locale]}
                 </option>
               ))}
             </NativeSelect>

@@ -4,12 +4,14 @@ import * as React from "react";
 import { FileText, Film, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/components/app/i18n";
 import { ACCEPTED_EXT, MAX_FILE_MB, MAX_FILES, formatBytes, type Attachment } from "@/lib/tickets";
 
 // ---------- memilih file ----------
 
 /** Daftar file yang akan dikirim, dengan cek awal (jumlah, ukuran, tipe). Server tetap memeriksa ulang. */
 export function useAttachments() {
+  const { d } = useI18n();
   const [files, setFiles] = React.useState<File[]>([]);
   const [error, setError] = React.useState("");
 
@@ -21,26 +23,26 @@ export function useAttachments() {
         // Screenshot yang ditempel bernama "image.png"; beri nama yang bisa dibedakan.
         const file =
           raw.name === "image.png" || !raw.name
-            ? new File([raw], `tempelan-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "")}.png`, { type: raw.type })
+            ? new File([raw], `${d.ticket.pastedName}-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "")}.png`, { type: raw.type })
             : raw;
         const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
         if (!ACCEPTED_EXT.includes(ext)) {
-          setError(`${file.name}: tipe file tidak diterima.`);
+          setError(d.ticket.badType(file.name));
           continue;
         }
         if (file.size > MAX_FILE_MB * 1024 * 1024) {
-          setError(`${file.name} lebih dari ${MAX_FILE_MB} MB.`);
+          setError(d.ticket.tooBig(file.name, MAX_FILE_MB));
           continue;
         }
         if (next.length >= MAX_FILES) {
-          setError(`Maksimal ${MAX_FILES} file sekali kirim.`);
+          setError(d.ticket.tooMany(MAX_FILES));
           break;
         }
         next.push(file);
       }
       return next;
     });
-  }, []);
+  }, [d]);
 
   const remove = (i: number) => setFiles((cur) => cur.filter((_, j) => j !== i));
   const clear = () => {
@@ -63,6 +65,7 @@ type AttachmentState = ReturnType<typeof useAttachments>;
 
 /** Area tarik-lepas + tombol pilih file + daftar file terpilih. `compact` untuk kolom balas. */
 export function AttachmentPicker({ state, compact, serverError }: { state: AttachmentState; compact?: boolean; serverError?: string }) {
+  const { d } = useI18n();
   const input = React.useRef<HTMLInputElement>(null);
   const [over, setOver] = React.useState(false);
   const error = serverError || state.error;
@@ -83,7 +86,7 @@ export function AttachmentPicker({ state, compact, serverError }: { state: Attac
       {compact ? (
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => input.current?.click()}>
           <Paperclip />
-          Lampirkan file
+          {d.ticket.attach}
         </Button>
       ) : (
         <div
@@ -104,25 +107,25 @@ export function AttachmentPicker({ state, compact, serverError }: { state: Attac
         >
           <Paperclip className="size-5 text-fg-3" />
           <p>
-            Tarik file ke sini, tempel screenshot dengan <kbd className="rounded border border-line px-1 font-mono text-xs">Ctrl+V</kbd>, atau{" "}
+            {d.ticket.dropHint} <kbd className="rounded border border-line px-1 font-mono text-xs">Ctrl+V</kbd>, {d.ticket.dropOr}{" "}
             <button type="button" className="underline underline-offset-2" onClick={() => input.current?.click()}>
-              pilih file
+              {d.ticket.chooseFile}
             </button>
             .
           </p>
           <p className="text-xs text-fg-3">
-            Gambar, video, PDF, dokumen Office, teks, atau ZIP. Maksimal {MAX_FILES} file, masing-masing {MAX_FILE_MB} MB.
+            {d.ticket.fileRules(MAX_FILES, MAX_FILE_MB)}
           </p>
         </div>
       )}
       {state.files.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="File yang akan dikirim">
+        <ul className="flex flex-wrap gap-2" aria-label={d.ticket.filesToSend}>
           {state.files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="flex items-center gap-2 rounded-md border border-line bg-surface py-1 pl-1 pr-1 text-xs">
               <FileThumb file={f} />
               <span className="max-w-44 truncate">{f.name}</span>
               <span className="text-fg-3">{formatBytes(f.size)}</span>
-              <Button type="button" size="icon-sm" variant="ghost" aria-label={`Hapus ${f.name}`} onClick={() => state.remove(i)}>
+              <Button type="button" size="icon-sm" variant="ghost" aria-label={d.ticket.remove(f.name)} onClick={() => state.remove(i)}>
                 <X />
               </Button>
             </li>

@@ -3,19 +3,13 @@ import Link from "next/link";
 import { Inbox, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageBody, PageHeader } from "@/components/app/page-header";
-import {
-  apiListQuery,
-  ListFilters,
-  ListSkeleton,
-  Pagination,
-  readParams,
-  TicketRows,
-  ViewTabs,
-} from "@/components/tickets/ticket-list";
+import { ListFilters, ListSkeleton, Pagination, TicketRows, ViewTabs } from "@/components/tickets/ticket-list";
+import { apiListQuery, readParams } from "@/lib/ticket-params";
 import { apiGet } from "@/lib/server-api";
 import type { ProductOption, TicketCounts, TicketList } from "@/lib/tickets";
+import { pageTitle } from "@/lib/i18n/metadata";
 
-export const metadata = { title: "Inbox" };
+export const generateMetadata = pageTitle("Inbox", "Inbox");
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

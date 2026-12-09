@@ -11,7 +11,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiSend, withFiles } from "@/lib/client-api";
 import { AttachmentPicker, useAttachments } from "@/components/tickets/attachments";
 import { PRIORITIES, PRIORITY_LABEL, type Priority } from "@/lib/ticket-status";
-import { PRIORITY_HINT, TICKET_TYPES, TYPE_HINT, TYPE_LABEL, type ProductOption, type TicketType } from "@/lib/tickets";
+import { TICKET_TYPES, type ProductOption, type TicketType } from "@/lib/tickets";
+import { useI18n } from "@/components/app/i18n";
 import { cn } from "@/lib/utils";
 
 type Errors = Record<string, string>;
@@ -19,6 +20,7 @@ type Errors = Record<string, string>;
 /** Form "Laporkan masalah". Dipakai portal klien dan panel internal (buat atas nama klien). */
 export function TicketForm({ products, detailBase }: { products: ProductOption[]; detailBase: string }) {
   const router = useRouter();
+  const { d, locale } = useI18n();
   const [productId, setProductId] = React.useState(products.length === 1 ? products[0].id : "");
   const [type, setType] = React.useState<TicketType | "">("");
   const [priority, setPriority] = React.useState<Priority>("medium");
@@ -55,7 +57,7 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
     setPending(false);
     if (!res.ok) {
       setErrors(res.fields);
-      setMessage(Object.keys(res.fields).length ? "Ada isian yang perlu diperbaiki." : res.message);
+      setMessage(Object.keys(res.fields).length ? d.ticket.fixFields : res.message);
       const first = Object.keys(res.fields)[0];
       if (first) document.getElementById(first)?.focus();
     }
@@ -67,7 +69,7 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
   if (products.length === 0) {
     return (
       <Banner variant="quiet">
-        Akun Anda belum diberi akses ke produk mana pun. Hubungi Admin perusahaan Anda untuk meminta akses.
+        {d.ticket.noAccess}
       </Banner>
     );
   }
@@ -76,12 +78,12 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
     <form onSubmit={onSubmit} onPaste={attachments.onPaste} noValidate className="flex flex-col gap-4">
       <Card>
         <CardHeader>
-          <CardTitle>Produk dan jenis</CardTitle>
+          <CardTitle>{d.ticket.productAndType}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Field label="Produk" htmlFor="clientProductId" error={err("clientProductId")}>
+          <Field label={d.ticket.product} htmlFor="clientProductId" error={err("clientProductId")}>
             <NativeSelect id="clientProductId" value={productId} onChange={(e) => setProductId(e.target.value)} {...aria("clientProductId")}>
-              <option value="">Pilih produk</option>
+              <option value="">{d.ticket.chooseProduct}</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
                   {multiOrg ? `${p.orgCode} · ${p.orgName} — ${p.name}` : p.name}
@@ -92,16 +94,16 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
 
           <fieldset className="flex flex-col gap-1.5">
             <legend id="type" tabIndex={-1} className="mb-1.5 text-sm font-medium">
-              Jenis laporan
+              {d.ticket.reportType}
             </legend>
             <div role="radiogroup" aria-labelledby="type" className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {TICKET_TYPES.map((t) => (
-                <ChoiceCard key={t} checked={type === t} onSelect={() => setType(t)} title={TYPE_LABEL[t]} hint={TYPE_HINT[t]} />
+                <ChoiceCard key={t} checked={type === t} onSelect={() => setType(t)} title={d.ticket.type[t]} hint={d.ticket.typeHint[t]} />
               ))}
             </div>
             {err("type") && <p className="text-xs text-fg">{err("type")}</p>}
             {(type === "revision" || type === "feature") && (
-              <p className="text-xs text-fg-2">Akan diestimasi dulu oleh tim, lalu perlu persetujuan Admin perusahaan Anda.</p>
+              <p className="text-xs text-fg-2">{d.ticket.needsEstimate}</p>
             )}
           </fieldset>
         </CardContent>
@@ -109,38 +111,38 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
 
       <Card>
         <CardHeader>
-          <CardTitle>Detail</CardTitle>
+          <CardTitle>{d.ticket.details}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Field label="Judul" htmlFor="title" error={err("title")} help="Satu kalimat singkat, mis. “Tombol simpan error di menu transaksi”.">
+          <Field label={d.ticket.titleField} htmlFor="title" error={err("title")} help={d.ticket.titleHelp}>
             <Input id="title" name="title" maxLength={200} {...aria("title")} />
           </Field>
-          <Field label="Deskripsi" htmlFor="description" error={err("description")}>
+          <Field label={d.ticket.description} htmlFor="description" error={err("description")}>
             <Textarea id="description" name="description" rows={5} {...aria("description")} />
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Lingkungan" htmlFor="environment" error={err("environment")}>
+            <Field label={d.ticket.environment} htmlFor="environment" error={err("environment")}>
               <NativeSelect id="environment" name="environment" defaultValue="production">
-                <option value="production">Production (yang dipakai sehari-hari)</option>
-                <option value="staging">Staging (uji coba)</option>
+                <option value="production">{d.ticket.envProduction}</option>
+                <option value="staging">{d.ticket.envStaging}</option>
               </NativeSelect>
             </Field>
-            <Field label="Halaman / menu" htmlFor="pageUrl" optional error={err("pageUrl")}>
-              <Input id="pageUrl" name="pageUrl" placeholder="mis. Transaksi › Penjualan" {...aria("pageUrl")} />
+            <Field label={d.ticket.pageField} htmlFor="pageUrl" optional error={err("pageUrl")}>
+              <Input id="pageUrl" name="pageUrl" placeholder={d.ticket.pagePlaceholder} {...aria("pageUrl")} />
             </Field>
           </div>
 
           {type === "bug" && (
             <>
-              <Field label="Langkah untuk memunculkan masalah" htmlFor="steps" error={err("steps")}>
-                <Textarea id="steps" name="steps" rows={3} placeholder={"1. Buka menu …\n2. Klik …"} {...aria("steps")} />
+              <Field label={d.ticket.stepsField} htmlFor="steps" error={err("steps")}>
+                <Textarea id="steps" name="steps" rows={3} placeholder={d.ticket.stepsPlaceholder} {...aria("steps")} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Yang seharusnya terjadi" htmlFor="expected" error={err("expected")}>
+                <Field label={d.ticket.expectedField} htmlFor="expected" error={err("expected")}>
                   <Textarea id="expected" name="expected" rows={2} {...aria("expected")} />
                 </Field>
-                <Field label="Yang terjadi" htmlFor="actual" error={err("actual")}>
+                <Field label={d.ticket.actualField} htmlFor="actual" error={err("actual")}>
                   <Textarea id="actual" name="actual" rows={2} {...aria("actual")} />
                 </Field>
               </div>
@@ -151,7 +153,7 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
 
       <Card>
         <CardHeader>
-          <CardTitle>Lampiran (opsional)</CardTitle>
+          <CardTitle>{d.ticket.attachmentsOptional}</CardTitle>
         </CardHeader>
         <CardContent>
           <AttachmentPicker state={attachments} serverError={err("files")} />
@@ -160,17 +162,17 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
 
       <Card>
         <CardHeader>
-          <CardTitle>Prioritas</CardTitle>
+          <CardTitle>{d.ticket.priority}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div role="radiogroup" aria-label="Prioritas" className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div role="radiogroup" aria-label={d.ticket.priority} className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {PRIORITIES.map((p) => (
               <ChoiceCard
                 key={p}
                 checked={priority === p}
                 onSelect={() => setPriority(p)}
-                title={PRIORITY_LABEL[p].id}
-                hint={PRIORITY_HINT[p]}
+                title={PRIORITY_LABEL[p][locale]}
+                hint={d.ticket.priorityHint[p]}
               />
             ))}
           </div>
@@ -185,7 +187,7 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
         )}
         <Button type="submit" variant="primary" disabled={pending} className="ml-auto">
           <Send />
-          {pending ? "Mengirim…" : "Kirim laporan"}
+          {pending ? d.ticket.sending : d.ticket.submit}
         </Button>
       </div>
     </form>

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
@@ -5,34 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { PriorityIndicator, StatusBadge, TicketNo } from "@/components/app/ticket-bits";
-import type { Audience } from "@/lib/ticket-status";
-import { qs, TYPE_LABEL, type ProductOption, type TicketList } from "@/lib/tickets";
-import { Time } from "@/components/app/i18n";
+import { PRIORITY_LABEL, type Audience } from "@/lib/ticket-status";
+import { qs, type ProductOption, type TicketList } from "@/lib/tickets";
+import { Time, useI18n } from "@/components/app/i18n";
+import { currentView, type ListParams, type ViewDef } from "@/lib/ticket-params";
 import { cn } from "@/lib/utils";
-
-export type ListParams = { view?: string; q?: string; product?: string; priority?: string; assigned?: string; page?: string };
-
-export type ViewDef = { key: string; label: string; count?: number; view?: string; assigned?: string };
-
-/** Ambil parameter daftar dari searchParams halaman (nilai ganda diambil yang pertama). */
-export function readParams(sp: Record<string, string | string[] | undefined>): ListParams {
-  const one = (k: string) => {
-    const v = sp[k];
-    return (Array.isArray(v) ? v[0] : v) || undefined;
-  };
-  return { view: one("view"), q: one("q"), product: one("product"), priority: one("priority"), assigned: one("assigned"), page: one("page") };
-}
-
-/** Kunci tampilan yang sedang aktif, cocok dengan ViewDef.key. */
-export function currentView(p: ListParams) {
-  return p.assigned ? `assigned:${p.assigned}` : p.view || "open";
-}
 
 /** Tab tampilan (Aktif, Menunggu, ...) sebagai tautan, jadi bisa dibagikan dan bekerja tanpa JavaScript. */
 export function ViewTabs({ basePath, params, views }: { basePath: string; params: ListParams; views: ViewDef[] }) {
+  const { d } = useI18n();
   const current = currentView(params);
   return (
-    <nav aria-label="Tampilan tiket" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+    <nav aria-label={d.ticket.viewsLabel} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
       {views.map((v) => {
         const active = current === v.key;
         const href = basePath + qs({ view: v.view, assigned: v.assigned, q: params.q, product: params.product, priority: params.priority });
@@ -67,6 +53,7 @@ export function ListFilters({
   products: ProductOption[];
   showPriority?: boolean;
 }) {
+  const { d, tr } = useI18n();
   const multiOrg = new Set(products.map((p) => p.orgCode)).size > 1;
   return (
     <form action={basePath} className="flex flex-wrap items-center gap-2">
@@ -74,11 +61,11 @@ export function ListFilters({
       {params.assigned && <input type="hidden" name="assigned" value={params.assigned} />}
       <div className="relative min-w-48 flex-1">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-fg-3" />
-        <Input name="q" defaultValue={params.q} placeholder="Cari nomor atau judul" className="pl-8" aria-label="Cari tiket" />
+        <Input name="q" defaultValue={params.q} placeholder={d.ticket.searchPlaceholder} className="pl-8" aria-label={d.ticket.searchLabel} />
       </div>
       {products.length > 1 && (
-        <NativeSelect name="product" defaultValue={params.product ?? ""} className="w-auto min-w-40" aria-label="Produk">
-          <option value="">Semua produk</option>
+        <NativeSelect name="product" defaultValue={params.product ?? ""} className="w-auto min-w-40" aria-label={d.ticket.product}>
+          <option value="">{d.ticket.allProducts}</option>
           {products.map((p) => (
             <option key={p.id} value={p.id}>
               {multiOrg ? `${p.orgCode} · ${p.name}` : p.name}
@@ -87,15 +74,16 @@ export function ListFilters({
         </NativeSelect>
       )}
       {showPriority && (
-        <NativeSelect name="priority" defaultValue={params.priority ?? ""} className="w-auto" aria-label="Prioritas">
-          <option value="">Semua prioritas</option>
-          <option value="urgent">Darurat</option>
-          <option value="high">Tinggi</option>
-          <option value="medium">Sedang</option>
-          <option value="low">Rendah</option>
+        <NativeSelect name="priority" defaultValue={params.priority ?? ""} className="w-auto" aria-label={d.ticket.priority}>
+          <option value="">{d.ticket.allPriorities}</option>
+          {(["urgent", "high", "medium", "low"] as const).map((p) => (
+            <option key={p} value={p}>
+              {tr(PRIORITY_LABEL[p])}
+            </option>
+          ))}
         </NativeSelect>
       )}
-      <Button type="submit">Terapkan</Button>
+      <Button type="submit">{d.ticket.apply}</Button>
     </form>
   );
 }
@@ -112,6 +100,7 @@ export function TicketRows({
   hrefBase: string;
   empty: React.ReactNode;
 }) {
+  const { d } = useI18n();
   if (list.items.length === 0) return <>{empty}</>;
   const internal = audience === "internal";
   return (
@@ -128,12 +117,12 @@ export function TicketRows({
           <TicketNo className="w-17 shrink-0">{t.ticketNo}</TicketNo>
           <span className="order-last w-full min-w-0 truncate text-sm md:order-none md:w-auto md:flex-1">{t.title}</span>
           <span className="hidden shrink-0 text-xs text-fg-3 lg:inline">
-            {internal ? `${t.orgCode} · ${t.productName}` : t.productName} · {TYPE_LABEL[t.type]}
+            {internal ? `${t.orgCode} · ${t.productName}` : t.productName} · {d.ticket.type[t.type]}
           </span>
           <PriorityIndicator priority={t.priority} className="ml-auto md:ml-0" />
           <StatusBadge status={t.status} audience={audience} />
           {internal && (
-            <span className="hidden w-6 md:block" title={t.assignee ? t.assignee.name : "Belum di-assign"}>
+            <span className="hidden w-6 md:block" title={t.assignee ? t.assignee.name : d.ticket.unassigned}>
               {t.assignee && <Avatar name={t.assignee.name} size="md" />}
             </span>
           )}
@@ -145,37 +134,38 @@ export function TicketRows({
 }
 
 export function Pagination({ basePath, params, list }: { basePath: string; params: ListParams; list: TicketList }) {
+  const { d } = useI18n();
   const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
   if (pages <= 1) return null;
   const href = (p: number) => basePath + qs({ ...params, page: p > 1 ? p : undefined });
   return (
     <div className="flex items-center justify-between text-sm text-fg-2">
       <span>
-        {list.total} tiket · halaman {list.page} dari {pages}
+        {d.ticket.pageInfo(list.total, list.page, pages)}
       </span>
       <div className="flex gap-2">
         <Button size="sm" asChild>
           {list.page > 1 ? (
             <Link href={href(list.page - 1)}>
               <ChevronLeft />
-              Sebelumnya
+              {d.ticket.prev}
             </Link>
           ) : (
             <span aria-disabled className="pointer-events-none opacity-45">
               <ChevronLeft />
-              Sebelumnya
+              {d.ticket.prev}
             </span>
           )}
         </Button>
         <Button size="sm" asChild>
           {list.page < pages ? (
             <Link href={href(list.page + 1)}>
-              Berikutnya
+              {d.ticket.next}
               <ChevronRight />
             </Link>
           ) : (
             <span aria-disabled className="pointer-events-none opacity-45">
-              Berikutnya
+              {d.ticket.next}
               <ChevronRight />
             </span>
           )}
@@ -183,18 +173,6 @@ export function Pagination({ basePath, params, list }: { basePath: string; param
       </div>
     </div>
   );
-}
-
-/** Ubah ListParams menjadi query string untuk API. */
-export function apiListQuery(params: ListParams) {
-  return qs({
-    view: params.view,
-    q: params.q,
-    product: params.product,
-    priority: params.priority,
-    assigned: params.assigned,
-    page: params.page,
-  });
 }
 
 export function ListSkeleton() {

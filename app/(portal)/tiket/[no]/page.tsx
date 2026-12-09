@@ -5,7 +5,10 @@ import { CreatedNotice, DetailSkeleton, InfoPanel, ReportCard, TicketHeader, Tim
 import { apiGet } from "@/lib/server-api";
 import type { TicketDetail } from "@/lib/tickets";
 
-export const metadata = { title: "Detail tiket" };
+/** Judul tab = nomor tiket, mis. "UJ-0001 · Helpdesk". */
+export async function generateMetadata({ params }: { params: Promise<{ no: string }> }) {
+  return { title: decodeURIComponent((await params).no) };
+}
 
 type Props = {
   params: Promise<{ no: string }>;

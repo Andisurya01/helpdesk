@@ -4,33 +4,6 @@ import type { Priority, TicketStatus } from "@/lib/ticket-status";
 export const TICKET_TYPES = ["bug", "revision", "feature", "question"] as const;
 export type TicketType = (typeof TICKET_TYPES)[number];
 
-export const TYPE_LABEL: Record<TicketType, string> = {
-  bug: "Bug",
-  revision: "Revisi",
-  feature: "Fitur baru",
-  question: "Pertanyaan",
-};
-
-export const TYPE_HINT: Record<TicketType, string> = {
-  bug: "Ada yang rusak atau tidak berjalan semestinya.",
-  revision: "Ubah sesuatu yang sudah ada.",
-  feature: "Tambah kemampuan baru.",
-  question: "Tanya cara pakai atau minta penjelasan.",
-};
-
-export const PRIORITY_HINT: Record<Priority, string> = {
-  low: "Bisa menunggu, tidak mengganggu pekerjaan.",
-  medium: "Mengganggu, tapi masih ada jalan lain.",
-  high: "Pekerjaan penting terhambat.",
-  urgent: "Production tidak bisa dipakai sama sekali.",
-};
-
-export const CANCEL_REASON_LABEL: Record<string, string> = {
-  invalid: "Bukan masalah / tidak valid",
-  duplicate: "Duplikat",
-  rejected: "Ditolak",
-};
-
 export type Person = { id: string | null; name: string; support: boolean };
 
 export type TicketSummary = {

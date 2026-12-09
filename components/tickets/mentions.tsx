@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useI18n } from "@/components/app/i18n";
 import { Avatar } from "@/components/ui/avatar";
 import type { Option } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ export function useMentions({
 }) {
   const ref = React.useRef<HTMLTextAreaElement>(null);
   const listId = React.useId();
+  const { d } = useI18n();
   const [state, setState] = React.useState<{ start: number; query: string } | null>(null);
   const [active, setActive] = React.useState(0);
   const [picked, setPicked] = React.useState<Option[]>([]);
@@ -104,7 +106,7 @@ export function useMentions({
   };
 
   const list = open ? (
-    <ul id={listId} role="listbox" aria-label="Sebut anggota tim" className="flex flex-col gap-0.5 rounded-md border border-line bg-raised p-1 shadow-md">
+    <ul id={listId} role="listbox" aria-label={d.ticket.mentionList} className="flex flex-col gap-0.5 rounded-md border border-line bg-raised p-1 shadow-md">
       {matches.map((p, i) => (
         <li
           key={p.id}
