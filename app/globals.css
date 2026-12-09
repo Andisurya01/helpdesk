@@ -60,6 +60,9 @@
   --accent: var(--primary);
   --on-accent: var(--on-primary);
   --overlay: rgb(0 0 0 / 0.32);
+  /* Warna seri grafik (slot kategori 1–2, sudah divalidasi untuk buta warna). */
+  --series-1: #257de0;
+  --series-2: #f47230;
   --ring: 0 0 0 3px rgb(0 0 0 / 0.08);
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08), 0 1px 3px rgb(0 0 0 / 0.05);
@@ -102,6 +105,8 @@
   --primary-hover: #d0d0cd;
   --on-primary: #141414;
   --overlay: rgb(0 0 0 / 0.6);
+  --series-1: #338ced;
+  --series-2: #e76624;
   --ring: 0 0 0 3px rgb(255 255 255 / 0.1);
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.3);
@@ -133,6 +138,8 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-overlay: var(--overlay);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
 
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
