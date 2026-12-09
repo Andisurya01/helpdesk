@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight, CircleAlert, CircleCheck, Package, Plus, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -60,6 +61,7 @@ function greeting(now: Date) {
 
 async function Header() {
   const me = await getCurrentUser();
+  await connection(); // sapaan tergantung jam saat ini, jadi dirender per permintaan
   return (
     <PageHeader
       title={`${greeting(new Date())}, ${me.user.name.split(" ")[0]}`}
