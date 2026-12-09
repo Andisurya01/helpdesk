@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/overlay";
 import { useSubmit } from "@/components/admin/use-submit";
+import { InviteNotice } from "@/components/admin/invite-notice";
 import {
   CLIENT_ROLE_HINT,
   CLIENT_ROLE_LABEL,
@@ -205,7 +206,9 @@ export function UserDialog({ orgId, user, products }: { orgId?: string; user?: O
           <DialogBody>
             <DialogTitle>{editing ? user.name : "Tambah pengguna"}</DialogTitle>
             <DialogDescription>
-              {editing ? "Perubahan peran dan akses langsung berlaku." : "Pengguna masuk dengan akun Google yang memakai email ini."}
+              {editing
+                ? "Perubahan peran dan akses langsung berlaku."
+                : "Undangan dikirim ke email ini. Pengguna masuk dengan akun Google yang memakai email ini, atau lewat tautan di email."}
             </DialogDescription>
             <FormMessage text={message} />
             <Field label="Nama" htmlFor="name" error={fields.name}>
@@ -253,6 +256,9 @@ export function UserDialog({ orgId, user, products }: { orgId?: string; user?: O
                 )}
                 {fields.productIds && <p className="text-xs">{fields.productIds}</p>}
               </fieldset>
+            )}
+            {editing && user.status === "invited" && (
+              <InviteNotice path={orgId ? `/admin/users/${user.id}/invite` : `/org/users/${user.id}/invite`} email={user.email} />
             )}
             {editing && (
               <div className="flex items-center gap-2">

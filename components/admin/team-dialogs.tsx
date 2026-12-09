@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/overlay";
 import { FormMessage } from "@/components/admin/org-dialogs";
 import { useSubmit } from "@/components/admin/use-submit";
+import { InviteNotice } from "@/components/admin/invite-notice";
 import {
   INTERNAL_ROLE_HINT,
   INTERNAL_ROLE_LABEL,
@@ -112,6 +113,7 @@ export function TeamMemberDialog({ member }: { member?: TeamMember }) {
             {editing && role === "super_admin" && member.role === "developer" && member.access.length > 0 && (
               <p className="text-xs text-fg-2">Super Admin melihat semua PT, jadi {member.access.length} akses developernya akan dicabut.</p>
             )}
+            {editing && member.status === "invited" && <InviteNotice path={`/admin/team/${member.id}/invite`} email={member.email} />}
             {editing && !member.isSelf && (
               <div className="flex flex-wrap items-center gap-2">
                 <Switch id="member-active" checked={active} onCheckedChange={setActive} />

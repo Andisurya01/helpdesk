@@ -9,6 +9,9 @@ export const SESSION_COOKIE = "hd_session";
 /** Login dev (tanpa Google) hanya ditampilkan bila API juga mengaktifkan DEV_LOGIN. */
 export const DEV_LOGIN = process.env.NEXT_PUBLIC_DEV_LOGIN === "true";
 
+/** Masuk lewat tautan email (magic link). Bawaan aktif; samakan dengan MAGIC_LINK di API. */
+export const MAGIC_LINK = process.env.NEXT_PUBLIC_MAGIC_LINK !== "false";
+
 export type Me = {
   user: {
     id: string;

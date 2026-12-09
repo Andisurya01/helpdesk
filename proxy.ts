@@ -13,6 +13,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Semua halaman kecuali /masuk, aset Next.js, dan file statis (yang punya titik, mis. favicon.ico).
-  matcher: ["/((?!masuk|_next/|.*\\..*).*)"],
+  // Semua halaman kecuali /masuk (termasuk /masuk/tautan), /undangan, aset Next.js, dan file statis (yang punya titik).
+  matcher: ["/((?!masuk|undangan|_next/|.*\\..*).*)"],
 };
