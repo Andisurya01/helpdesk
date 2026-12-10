@@ -4,10 +4,14 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageBody } from "@/components/app/page-header";
 import { InternalProperties, ReplyComposer } from "@/components/tickets/ticket-actions";
-import { CreatedNotice, DetailSkeleton, InfoPanel, ReportCard, TicketHeader, Timeline } from "@/components/tickets/ticket-view";
+import { EstimateCard, EstimateForm } from "@/components/tickets/estimate";
+import { CreatedNotice, DetailSkeleton, InfoPanel, ReportCard, SlaPanel, TicketHeader, Timeline } from "@/components/tickets/ticket-view";
 import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
-import type { Option, TicketDetail } from "@/lib/tickets";
+import type { Label, Option, ReplyTemplate, TicketDetail } from "@/lib/tickets";
+import { SecretsPanel, WorkPanel } from "@/components/tickets/workbench";
+import { RelationsPanel } from "@/components/tickets/issues";
+import type { IssueList } from "@/lib/issues";
 
 /** Judul tab = nomor tiket, mis. "UJ-0001 · Helpdesk". */
 export async function generateMetadata({ params }: { params: Promise<{ no: string }> }) {
@@ -38,26 +42,38 @@ export default function DetailTiketInternalPage(props: Props) {
 async function Detail({ params, searchParams }: Props) {
   const [{ no }, sp] = await Promise.all([params, searchParams]);
   const path = `/tickets/${encodeURIComponent(no)}`;
-  const [t, assignees, me] = await Promise.all([
+  const [t, assignees, me, labels, templates] = await Promise.all([
     apiGet<TicketDetail>(path),
     apiGet<{ items: Option[] }>(`${path}/assignees`),
     getCurrentUser(),
+    apiGet<{ items: Label[] }>("/labels"),
+    apiGet<{ items: ReplyTemplate[] }>("/templates"),
   ]);
+  const usable = templates.items.filter((x) => !x.productId || x.productId === t.productId);
+  // Issue terbuka untuk produk tiket ini (pilihan di panel relasi).
+  const issues =
+    t.permissions.issue && t.productId
+      ? await apiGet<IssueList>(`/issues?status=open&productId=${encodeURIComponent(t.productId)}`)
+      : { items: [], products: [] };
   return (
     <>
       {sp.baru && <CreatedNotice ticketNo={t.ticketNo} />}
       <TicketHeader t={t} audience="internal" />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-4">
+          {t.permissions.estimate && <EstimateForm t={t} />}
           <ReportCard t={t} />
           <Timeline t={t} audience="internal" />
           {t.permissions.reply && <ReplyComposer
               ticketNo={t.ticketNo}
               canInternal={t.permissions.internalNote}
               people={assignees.items.filter((a) => a.id !== me.user.id)}
+              templates={usable}
+              reporterLocale={t.reporterLocale}
+              transitions={t.permissions.transitions}
             />}
         </div>
-        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+        <div className="flex flex-col gap-4">
           <InternalProperties
             ticketNo={t.ticketNo}
             status={t.status}
@@ -67,6 +83,11 @@ async function Detail({ params, searchParams }: Props) {
             assignees={assignees.items}
             meId={me.user.id}
           />
+          <WorkPanel t={t} allLabels={labels.items} meId={me.user.id} superAdmin={me.user.internalRole === "super_admin"} />
+          <RelationsPanel t={t} openIssues={issues.items} />
+          <SecretsPanel t={t} />
+          <EstimateCard t={t} />
+          <SlaPanel t={t} />
           <InfoPanel t={t} audience="internal" />
         </div>
       </div>

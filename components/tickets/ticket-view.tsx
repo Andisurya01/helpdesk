@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight, CircleDot, Lock } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/feedback";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { PriorityIndicator, StatusBadge, TicketNo } from "@/components/app/ticket-bits";
+import { PriorityIndicator, SlaBadge, StatusBadge, TicketNo } from "@/components/app/ticket-bits";
+import { formatDay, formatRupiah, quotaLine } from "@/lib/contracts";
 import { PRIORITY_LABEL, statusDisplay, type Audience, type Locale, type Priority, type TicketStatus } from "@/lib/ticket-status";
 import {
   type Person,
@@ -34,13 +36,21 @@ export function TicketHeader({ t, audience }: { t: TicketDetail; audience: Audie
         <Badge variant="outline">{d.ticket.type[t.type]}</Badge>
         <PriorityIndicator priority={t.priority} showLabel />
         {t.environment && <Badge variant="subtle">{t.environment === "production" ? "Production" : "Staging"}</Badge>}
+        {audience === "internal" && t.sla && <SlaBadge sla={t.sla} />}
+        {audience === "internal" && t.outOfContract && (
+          <Badge variant="outline" title={d.contract.outOfContractHint}>
+            {d.contract.outOfContract}
+          </Badge>
+        )}
       </div>
     </div>
   );
 }
 
 export function ReportCard({ t }: { t: TicketDetail }) {
-  const { d } = useI18n();
+  const { d, locale, fmt } = useI18n();
+  const customValue = (c: TicketDetail["customFields"][number]) =>
+    c.type === "date" ? fmt.shortDate(`${c.value}T00:00:00`) : c.type === "number" ? Number(c.value).toLocaleString(locale === "en" ? "en-US" : "id-ID") : String(c.value);
   return (
     <Card>
       <CardHeader className="flex-row items-center gap-2">
@@ -56,6 +66,13 @@ export function ReportCard({ t }: { t: TicketDetail }) {
             {t.steps && <Detail label={d.ticket.steps} value={t.steps} />}
             {t.expected && <Detail label={d.ticket.expected} value={t.expected} />}
             {t.actual && <Detail label={d.ticket.actual} value={t.actual} />}
+          </dl>
+        )}
+        {t.customFields.length > 0 && (
+          <dl className="grid gap-3 border-t border-line pt-3 sm:grid-cols-3">
+            {t.customFields.map((c) => (
+              <Detail key={c.key} label={locale === "en" ? c.labelEn : c.labelId} value={customValue(c)} />
+            ))}
           </dl>
         )}
       </CardContent>
@@ -116,6 +133,7 @@ export function Timeline({ t, audience }: { t: TicketDetail; audience: Audience 
 function MessageBubble({ m }: { m: TicketMessage }) {
   const { d } = useI18n();
   const internal = m.visibility === "internal";
+  const author = m.kind === "auto_reply" ? d.slaUi.autoReply : displayName(m.author, d);
   return (
     <div
       className={cn(
@@ -124,8 +142,8 @@ function MessageBubble({ m }: { m: TicketMessage }) {
       )}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <Avatar name={displayName(m.author, d)} support={m.author?.support} />
-        <span className="text-sm font-medium">{displayName(m.author, d)}</span>
+        <Avatar name={author} support={m.author?.support ?? m.kind === "auto_reply"} />
+        <span className="text-sm font-medium">{author}</span>
         {internal && (
           <Badge variant="outline">
             <Lock />
@@ -163,6 +181,32 @@ function describeEvent(e: TicketEvent, audience: Audience, d: Dict, locale: Loca
     }
     case "assigned":
       return e.new?.assigneeId ? d.ticket.evAssigned : d.ticket.evUnassigned;
+    case "labels_changed":
+      return d.work.evLabels;
+    case "secret_added":
+      return d.secret.evAdded;
+    case "affected":
+      return d.similar.evAffected;
+    case "rated":
+      return d.followUp.evRated;
+    case "estimated":
+      return d.estimate.evEstimated;
+    case "approved":
+      return d.estimate.evApproved;
+    case "rejected":
+      return d.estimate.evRejected;
+    case "issue_linked":
+      return d.issue.evLinked(String(e.new?.title ?? ""));
+    case "issue_unlinked":
+      return d.issue.evUnlinked(String(e.old?.title ?? ""));
+    case "linked":
+      return d.rel.evLinked(String(e.new?.ticketNo ?? ""));
+    case "unlinked":
+      return d.rel.evUnlinked(String(e.new?.ticketNo ?? ""));
+    case "merged_into":
+      return d.rel.evMergedInto(String(e.new?.ticketNo ?? ""));
+    case "merged_from":
+      return d.rel.evMergedFrom(String(e.new?.ticketNo ?? ""));
     default:
       return null;
   }
@@ -170,7 +214,9 @@ function describeEvent(e: TicketEvent, audience: Audience, d: Dict, locale: Loca
 
 /** Panel info di samping (atau di bawah pada layar kecil). */
 export function InfoPanel({ t, audience }: { t: TicketDetail; audience: Audience }) {
-  const { d } = useI18n();
+  const { d, locale } = useI18n();
+  const c = t.contract;
+  const quota = c ? quotaLine(c, d) : null;
   const internal = audience === "internal";
   const ua = typeof t.clientInfo?.userAgent === "string" ? t.clientInfo.userAgent : null;
   return (
@@ -187,7 +233,117 @@ export function InfoPanel({ t, audience }: { t: TicketDetail; audience: Audience
           {t.affectedCount > 1 && <Row label={d.ticket.affected} value={d.ticket.affectedPeople(t.affectedCount)} />}
           {t.resolvedAt && <Row label={d.ticket.resolved} value=<Time iso={t.resolvedAt} /> />}
           {internal && ua && <Row label={d.ticket.browser} value={ua} small />}
+          {c && (
+            <Row
+              label={d.contract.title}
+              value={
+                <span className="flex flex-col gap-0.5">
+                  <span>
+                    {d.contract.kinds[c.kind]} · {d.contract.until(formatDay(c.endsOn, locale))}
+                  </span>
+                  <span className="text-xs text-fg-2">
+                    {quota ??
+                      (c.revisionMode === "paid" && c.rateAmount != null
+                        ? d.contract.rateLine(formatRupiah(c.rateAmount, locale), d.contract.units[c.rateUnit ?? "hour"])
+                        : d.contract.modes[c.revisionMode])}
+                  </span>
+                </span>
+              }
+            />
+          )}
+          {internal && t.outOfHours && <Row label={d.slaUi.title} value={d.slaUi.outOfHours} small />}
+          {internal && t.rating && (
+            <Row
+              label={d.followUp.rating}
+              value={
+                <span className="flex flex-col gap-0.5">
+                  <span>{t.rating.value === "up" ? `👍 ${d.followUp.up}` : `👎 ${d.followUp.down}`}</span>
+                  {t.rating.comment && <span className="text-xs text-fg-2">{t.rating.comment}</span>}
+                </span>
+              }
+            />
+          )}
+          {t.mergedInto && (
+            <Row
+              label={d.rel.mergedInto}
+              value={
+                <Link href={`${internal ? "/internal/tiket" : "/tiket"}/${t.mergedInto.ticketNo}`} className="hover:underline">
+                  <TicketNo>{t.mergedInto.ticketNo}</TicketNo> <span className="text-xs">{t.mergedInto.title}</span>
+                </Link>
+              }
+            />
+          )}
+          {t.mergedFrom && t.mergedFrom.length > 0 && (
+            <Row
+              label={d.rel.mergedFrom}
+              value={
+                <span className="flex flex-col gap-1">
+                  {t.mergedFrom.map((m) => (
+                    <Link key={m.ticketNo} href={`${internal ? "/internal/tiket" : "/tiket"}/${m.ticketNo}`} className="hover:underline">
+                      <TicketNo>{m.ticketNo}</TicketNo> <span className="text-xs">{m.title}</span>
+                    </Link>
+                  ))}
+                </span>
+              }
+            />
+          )}
+          {t.links.length > 0 && (
+            <Row
+              label={d.followUp.links}
+              value={
+                <span className="flex flex-col gap-1">
+                  {t.links.map((l) => (
+                    <Link key={l.kind + l.ticketNo} href={`${internal ? "/internal/tiket" : "/tiket"}/${l.ticketNo}`} className="hover:underline">
+                      <span className="text-xs text-fg-2">{d.followUp.kinds[l.kind]} </span>
+                      <TicketNo>{l.ticketNo}</TicketNo> <span className="text-xs">{l.title}</span>
+                    </Link>
+                  ))}
+                </span>
+              }
+            />
+          )}
         </dl>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Rincian SLA di panel samping (internal). */
+export function SlaPanel({ t }: { t: TicketDetail }) {
+  const { d } = useI18n();
+  const s = t.sla;
+  if (!s) return null;
+  const line = (due: string, done: string | null, breached: boolean, open: boolean) => (
+    <span className="flex flex-col gap-0.5">
+      <span className="tabular">
+        {d.slaUi.dueAt} <Time iso={due} />
+      </span>
+      <span className="text-xs text-fg-2">
+        {done ? (
+          <>
+            {d.slaUi.respondedAt} <Time iso={done} /> · {breached ? d.slaUi.missed : d.slaUi.met}
+          </>
+        ) : breached ? (
+          d.slaUi.missed
+        ) : open ? null : (
+          d.slaUi.met
+        )}
+      </span>
+    </span>
+  );
+  const closed = t.status === "resolved" || t.status === "cancelled";
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between gap-2 py-3">
+        <span className="text-sm font-medium">{d.slaUi.title}</span>
+        <SlaBadge sla={s} />
+      </CardHeader>
+      <CardContent className="pb-3">
+        <dl className="flex flex-col text-sm">
+          <Row label={d.slaUi.firstResponse} value={line(s.firstResponseDueAt, s.firstRespondedAt, s.firstResponseBreached, true)} />
+          <Row label={d.slaUi.resolution} value={line(s.resolutionDueAt, null, s.resolutionBreached, !closed)} />
+        </dl>
+        {s.state === "paused" && <p className="pt-2 text-xs text-fg-3">{d.slaUi.pausedHint}</p>}
       </CardContent>
     </Card>
   );

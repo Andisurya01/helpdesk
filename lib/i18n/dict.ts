@@ -2,6 +2,9 @@
 // versi Inggris wajib punya bentuk yang sama (dicek TypeScript lewat tipe Dict).
 // Isi tiket tidak diterjemahkan.
 
+import { F2_DICTS } from "@/lib/i18n/dict-fase2";
+import { F3_DICTS } from "@/lib/i18n/dict-fase3";
+
 export type Locale = "id" | "en";
 export const LOCALES: Locale[] = ["id", "en"];
 
@@ -368,7 +371,6 @@ const id = {
     developer: "Developer",
     byStatus: "Per status",
     total: "Total",
-    slaLater: "Kepatuhan SLA, rating, kuota, dan kontrak akan tampil setelah fitur kontrak dan SLA aktif.",
     chart: "Grafik",
     table: "Tabel",
     viewLabel: "Tampilan",
@@ -406,7 +408,7 @@ const id = {
     tabAccess: "Akses developer",
     tabProfile: "Profil PT",
     installedProducts: "Produk terpasang",
-    installedProductsHint: "Kontrak dan paket SLA per produk menyusul di fase 2.",
+    installedProductsHint: "Setiap produk punya kontrak garansi atau maintenance, paket SLA, dan mode revisinya.",
     noProducts: "Belum ada produk",
     installHint: "Pasang produk supaya klien bisa melapor.",
     noProductsToInstall: "Belum ada produk yang bisa dipasang. Buat produknya dulu di menu Produk.",
@@ -595,6 +597,8 @@ const id = {
     mInProgress: "Sedang dikerjakan",
     mResolvedMonth: "Selesai bulan ini",
   },
+  ...F2_DICTS.id,
+  ...F3_DICTS.id,
 };
 
 export type Dict = typeof id;
@@ -946,7 +950,6 @@ const en: Dict = {
     developer: "Developer",
     byStatus: "By status",
     total: "Total",
-    slaLater: "SLA compliance, ratings, quotas, and contracts will appear once the contract and SLA features are on.",
     chart: "Chart",
     table: "Table",
     viewLabel: "View",
@@ -983,7 +986,7 @@ const en: Dict = {
     tabAccess: "Developer access",
     tabProfile: "Company profile",
     installedProducts: "Installed products",
-    installedProductsHint: "Contracts and SLA plans per product come in phase 2.",
+    installedProductsHint: "Each product has its warranty or maintenance contract, SLA plan, and revision mode.",
     noProducts: "No products yet",
     installHint: "Add a product so the client can report problems.",
     noProductsToInstall: "There are no products to add yet. Create one first in the Products menu.",
@@ -1167,6 +1170,8 @@ const en: Dict = {
     mInProgress: "In progress",
     mResolvedMonth: "Resolved this month",
   },
+  ...F2_DICTS.en,
+  ...F3_DICTS.en,
 };
 
 export const DICTS: Record<Locale, Dict> = { id, en };
