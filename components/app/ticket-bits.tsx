@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Circle, CircleDot, Contrast as CircleHalf, TriangleAlert, X } from "lucide-react";
+import { Check, Circle, CircleDot, Clock, Contrast as CircleHalf, Pause, TriangleAlert, X } from "lucide-react";
+import type { SlaStatus } from "@/lib/tickets";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/app/i18n";
@@ -85,4 +86,29 @@ export function PriorityIndicator({
 /** Nomor tiket (PTA-0012) dengan huruf mono. */
 export function TicketNo({ children, className }: { children: React.ReactNode; className?: string }) {
   return <span className={cn("font-mono text-xs tabular text-fg-2", className)}>{children}</span>;
+}
+
+/** Lencana SLA (internal): sisa waktu target yang sedang berjalan. */
+export function SlaBadge({ sla, compact, className }: { sla: SlaStatus; compact?: boolean; className?: string }) {
+  const { d, fmt } = useI18n();
+  const label = d.slaUi.states[sla.state];
+  const title =
+    sla.dueAt && sla.target && (sla.state === "ok" || sla.state === "warning" || sla.state === "breached")
+      ? d.slaUi.due(d.slaUi.targets[sla.target], fmt.dateTime(sla.dueAt))
+      : label;
+  const Icon = sla.state === "paused" ? Pause : sla.state === "met" ? Check : sla.state === "ok" ? Clock : TriangleAlert;
+  if (compact && sla.state === "ok") {
+    return (
+      <span className={cn("inline-flex items-center text-fg-3", className)} title={title}>
+        <Clock className="size-3.5" />
+        <span className="sr-only">{title}</span>
+      </span>
+    );
+  }
+  return (
+    <Badge variant={sla.state === "breached" || sla.state === "missed" ? "solid" : sla.state === "warning" ? "outline" : "subtle"} className={className} title={title}>
+      <Icon />
+      {label}
+    </Badge>
+  );
 }

@@ -14,9 +14,12 @@ import { Tr } from "@/components/app/i18n";
 import type { Dict } from "@/lib/i18n/dict";
 import { apiGet } from "@/lib/server-api";
 import type { ClientHome } from "@/lib/dashboard";
+import { formatDay, quotaLevel, quotaLine, type ContractInfo } from "@/lib/contracts";
 import type { TicketCounts, TicketList } from "@/lib/tickets";
 import type { TicketStatus } from "@/lib/ticket-status";
 import { pageTitle } from "@/lib/i18n/metadata";
+import { AnnouncementBanners } from "@/components/announcements/announcement-banner";
+import type { ActiveAnnouncement } from "@/lib/announcements";
 
 export const generateMetadata = pageTitle("Beranda", "Home");
 
@@ -93,10 +96,15 @@ function actions(d: Dict): Partial<Record<TicketStatus, { reason: string; button
 }
 
 async function Home() {
-  const [h, { d }] = await Promise.all([apiGet<ClientHome>("/dashboard/home"), getI18n()]);
+  const [h, ann, { d, locale }] = await Promise.all([
+    apiGet<ClientHome>("/dashboard/home"),
+    apiGet<{ items: ActiveAnnouncement[] }>("/announcements/active"),
+    getI18n(),
+  ]);
   const ACTION = actions(d);
   return (
     <div className="flex flex-col gap-6">
+      <AnnouncementBanners items={ann.items} />
       {h.actions.length > 0 && (
         <section aria-labelledby="perlu-tindakan" className="flex flex-col gap-3 rounded-lg bg-primary p-4 text-on-primary">
           <h2 id="perlu-tindakan" className="text-md font-medium">
@@ -161,11 +169,31 @@ async function Home() {
                     </span>
                   )}
                 </div>
+                {p.contract && <ContractLine c={p.contract} d={d} locale={locale} />}
               </div>
             ))}
           </div>
         )}
       </Section>
+    </div>
+  );
+}
+
+/** Kontrak aktif dan pemakaian kuota (hanya dikirim API untuk Admin Klien). */
+function ContractLine({ c, d, locale }: { c: ContractInfo; d: Dict; locale: string }) {
+  const level = quotaLevel(c);
+  return (
+    <div className="flex flex-col gap-1 border-t border-line pt-2 text-xs text-fg-2">
+      <span>
+        {d.contract.kinds[c.kind]} · {d.contract.until(formatDay(c.endsOn, locale))}
+      </span>
+      {quotaLine(c, d) && (
+        <span className="flex flex-wrap items-center gap-1.5">
+          {quotaLine(c, d)}
+          {level === "low" && <Badge variant="outline">{d.quota.low}</Badge>}
+          {level === "out" && <Badge variant="solid">{d.quota.out}</Badge>}
+        </span>
+      )}
     </div>
   );
 }

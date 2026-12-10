@@ -1,7 +1,7 @@
 // Parameter daftar tiket dari URL (dipakai halaman server dan komponen daftar).
 import { qs } from "@/lib/tickets";
 
-export type ListParams = { view?: string; q?: string; product?: string; priority?: string; assigned?: string; page?: string };
+export type ListParams = { view?: string; q?: string; product?: string; priority?: string; assigned?: string; label?: string; page?: string };
 
 export type ViewDef = { key: string; label: string; count?: number; view?: string; assigned?: string };
 
@@ -11,7 +11,7 @@ export function readParams(sp: Record<string, string | string[] | undefined>): L
     const v = sp[k];
     return (Array.isArray(v) ? v[0] : v) || undefined;
   };
-  return { view: one("view"), q: one("q"), product: one("product"), priority: one("priority"), assigned: one("assigned"), page: one("page") };
+  return { view: one("view"), q: one("q"), product: one("product"), priority: one("priority"), assigned: one("assigned"), label: one("label"), page: one("page") };
 }
 
 /** Kunci tampilan yang sedang aktif, cocok dengan ViewDef.key. */
@@ -27,6 +27,7 @@ export function apiListQuery(params: ListParams) {
     product: params.product,
     priority: params.priority,
     assigned: params.assigned,
+    label: params.label,
     page: params.page,
   });
 }

@@ -23,6 +23,8 @@ export type Me = {
     clientRole: "admin" | "member" | "viewer" | null;
     locale: "id" | "en";
     timezone: string;
+    /** Terisi selama Super Admin memakai "Lihat sebagai klien" (hanya-baca). */
+    viewAs?: { byName: string };
   };
   organization: { id: string; code: string; name: string } | null;
 };

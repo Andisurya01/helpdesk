@@ -1,5 +1,6 @@
 import type { TicketStatus } from "@/lib/ticket-status";
 import type { Dict, Locale } from "@/lib/i18n/dict";
+import type { ContractInfo } from "@/lib/contracts";
 
 export type Period = "7d" | "30d" | "month";
 
@@ -18,6 +19,13 @@ export type InternalDashboard = {
   unassigned: number;
   urgent: number;
   waitingOnClient: number;
+  slaFirstResponsePct: number | null;
+  slaResolutionPct: number | null;
+  slaMeasured: number;
+  slaBreachedOpen: number;
+  outOfContractOpen: number;
+  ratingUp: number;
+  ratingDown: number;
   weeks: WeekPoint[];
   orgs: { id: string; code: string; name: string; active: number; waitingOnClient: number; urgent: number; unassigned: number }[];
   workload: { userId: string; name: string; total: number; byStatus: Partial<Record<TicketStatus, number>> }[];
@@ -27,7 +35,7 @@ export type InternalDashboard = {
 
 export type ClientHome = {
   actions: { ticketNo: string; title: string; status: TicketStatus; since: string }[];
-  products: { id: string; name: string; version: string | null; active: number; waiting: number; outage: boolean }[];
+  products: { id: string; name: string; version: string | null; active: number; waiting: number; outage: boolean; contract?: ContractInfo }[];
 };
 
 /** Durasi dalam menit → "45 mnt", "3,5 jam", "2,1 hari" (atau "45 min", "3.5 h", "2.1 d"). */

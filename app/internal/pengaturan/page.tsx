@@ -19,8 +19,8 @@ type Item = { key: string; href?: string; superAdmin?: boolean };
 const ITEMS: Item[] = [
   { key: "team", href: "/internal/pengaturan/tim", superAdmin: true },
   { key: "sla", href: "/internal/pengaturan/sla", superAdmin: true },
-  { key: "rules", superAdmin: true },
-  { key: "labels", superAdmin: true },
+  { key: "rules", href: "/internal/pengaturan/aturan", superAdmin: true },
+  { key: "labels", href: "/internal/pengaturan/label" },
   { key: "integrations", superAdmin: true },
   { key: "audit", superAdmin: true },
   { key: "profile", href: "/internal/pengaturan/profil" },

@@ -8,7 +8,7 @@ import { apiListQuery, readParams } from "@/lib/ticket-params";
 import { apiGet } from "@/lib/server-api";
 import { getI18n } from "@/lib/i18n/server";
 import { Tr } from "@/components/app/i18n";
-import type { ProductOption, TicketCounts, TicketList } from "@/lib/tickets";
+import type { Label, ProductOption, TicketCounts, TicketList } from "@/lib/tickets";
 import { pageTitle } from "@/lib/i18n/metadata";
 
 export const generateMetadata = pageTitle("Inbox", "Inbox");
@@ -39,13 +39,14 @@ export default function InboxPage({ searchParams }: Props) {
 
 async function InboxList({ searchParams }: Props) {
   const params = readParams(await searchParams);
-  const [list, c, products] = await Promise.all([
+  const [list, c, products, labels] = await Promise.all([
     apiGet<TicketList>(`/tickets${apiListQuery(params)}`),
     apiGet<TicketCounts>("/tickets/counts"),
     apiGet<{ items: ProductOption[] }>("/tickets/products"),
+    apiGet<{ items: Label[] }>("/labels"),
   ]);
   const { d } = await getI18n();
-  const filtered = !!(params.q || params.product || params.priority);
+  const filtered = !!(params.q || params.product || params.priority || params.label);
   return (
     <div className="flex flex-col gap-3">
       <ViewTabs
@@ -60,7 +61,7 @@ async function InboxList({ searchParams }: Props) {
           { key: "all", label: d.ticket.viewAll, view: "all" },
         ]}
       />
-      <ListFilters basePath="/internal" params={params} products={products.items} showPriority />
+      <ListFilters basePath="/internal" params={params} products={products.items} showPriority labels={labels.items} />
       <TicketRows
         list={list}
         audience="internal"

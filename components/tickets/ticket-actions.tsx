@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Check, Hand, Lock, MessageSquare, RotateCcw, Send, X } from "lucide-react";
+import Link from "next/link";
+import { Check, CornerDownRight, Hand, Lock, MessageSquare, RotateCcw, Send, ThumbsDown, ThumbsUp, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Banner } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
@@ -14,7 +15,7 @@ import { apiSend, withFiles } from "@/lib/client-api";
 import { AttachmentPicker, useAttachments } from "@/components/tickets/attachments";
 import { useMentions } from "@/components/tickets/mentions";
 import { PRIORITIES, PRIORITY_LABEL, statusDisplay, type Priority, type TicketStatus } from "@/lib/ticket-status";
-import { type Option, type TicketPermissions } from "@/lib/tickets";
+import { type Option, type ReplyTemplate, type TicketDetail, type TicketPermissions } from "@/lib/tickets";
 import { useI18n } from "@/components/app/i18n";
 
 const path = (no: string, rest: string) => `/tickets/${encodeURIComponent(no)}${rest}`;
@@ -48,15 +49,24 @@ export function ReplyComposer({
   ticketNo,
   canInternal,
   people = [],
+  templates = [],
+  reporterLocale = "id",
+  transitions = [],
 }: {
   ticketNo: string;
   canInternal: boolean;
   /** Anggota tim yang bisa di-mention di catatan internal (yang boleh melihat tiket ini). */
   people?: Option[];
+  /** Template balasan yang berlaku untuk produk tiket ini (internal). */
+  templates?: ReplyTemplate[];
+  reporterLocale?: "id" | "en";
+  /** Status tujuan yang boleh dipilih; template yang mengubah status hanya dipakai bila diizinkan. */
+  transitions?: TicketStatus[];
 }) {
-  const { d } = useI18n();
+  const { d, locale } = useI18n();
   const [mode, setMode] = React.useState<"public" | "internal">("public");
   const [body, setBody] = React.useState("");
+  const [template, setTemplate] = React.useState<ReplyTemplate | null>(null);
   const { run, pending, error, fields } = useMutation();
   const attachments = useAttachments();
   const internal = mode === "internal";
@@ -64,10 +74,21 @@ export function ReplyComposer({
   const mention = useMentions({ people, value: body, setValue: setBody, enabled: internal && people.length > 0 });
   const { onMentionKey, ...mentionProps } = mention.textareaProps;
 
+  const setsStatus = !internal && template?.setsStatus && transitions.includes(template.setsStatus) ? template.setsStatus : null;
+
   async function submit() {
     const mentions = internal ? mention.mentions() : [];
-    if (await run(path(ticketNo, "/messages"), withFiles({ body, internal, mentions }, attachments.files))) {
+    let ok: boolean;
+    if (setsStatus) {
+      // Template yang mengubah status: lampiran dikirim dulu, lalu balasannya menjadi catatan perubahan status.
+      ok = attachments.files.length === 0 || (await run(path(ticketNo, "/messages"), withFiles({ body: "", internal: false, mentions: [] }, attachments.files)));
+      if (ok) ok = await run(path(ticketNo, "/status"), { status: setsStatus, note: body });
+    } else {
+      ok = await run(path(ticketNo, "/messages"), withFiles({ body, internal, mentions }, attachments.files));
+    }
+    if (ok) {
       setBody("");
+      setTemplate(null);
       attachments.clear();
       mention.reset();
     }
@@ -86,6 +107,32 @@ export function ReplyComposer({
               { value: "internal", label: d.ticket.internalNote },
             ]}
           />
+        )}
+        {!internal && templates.length > 0 && (
+          <div className="flex flex-col gap-1">
+            <NativeSelect
+              aria-label={d.tpl.use}
+              value={template?.id ?? ""}
+              onChange={(e) => {
+                const t = templates.find((x) => x.id === e.target.value) ?? null;
+                setTemplate(t);
+                if (t) setBody(reporterLocale === "en" ? t.bodyEn : t.bodyId);
+              }}
+            >
+              <option value="">{d.tpl.use}…</option>
+              {templates.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </NativeSelect>
+            {template && (
+              <p className="text-xs text-fg-2">
+                {d.tpl.langNote(reporterLocale === "en" ? "English" : "Bahasa Indonesia")}
+                {setsStatus && ` ${d.tpl.setsStatus(statusDisplay(setsStatus, "internal", locale).label)}`}
+              </p>
+            )}
+          </div>
         )}
         <Textarea
           {...mentionProps}
@@ -138,10 +185,12 @@ export function ClientActions({
   ticketNo,
   status,
   permissions,
+  meAffected = false,
 }: {
   ticketNo: string;
   status: TicketStatus;
   permissions: TicketPermissions;
+  meAffected?: boolean;
 }) {
   const { d } = useI18n();
   const { run, pending, error } = useMutation();
@@ -156,7 +205,7 @@ export function ClientActions({
           <span className="flex-1">{d.ticket.waitingAnswer}</span>
         </Banner>
       )}
-      {status === "awaiting_approval" && (
+      {status === "awaiting_approval" && !permissions.approve && (
         <Banner variant="quiet">{d.ticket.awaitingApproval}</Banner>
       )}
       {uat && (
@@ -194,6 +243,40 @@ export function ClientActions({
         <p role="alert" className="text-sm">
           {error}
         </p>
+      )}
+      {(permissions.affected || meAffected) && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <span className="mr-auto text-sm text-fg-2">{meAffected ? d.similar.marked : d.similar.affectedHint}</span>
+          {permissions.affected && <AffectedButton ticketNo={ticketNo} />}
+        </div>
+      )}
+      {status === "resolved" && (can("triage") || permissions.followUp) && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {permissions.followUp && <span className="mr-auto text-sm text-fg-2">{d.followUp.followUpHint}</span>}
+          {can("triage") && (
+            <NoteDialog
+              ticketNo={ticketNo}
+              to="triage"
+              title={d.followUp.reopenTitle}
+              description={d.followUp.reopenHint}
+              confirm={d.followUp.reopen}
+              trigger={
+                <Button size="sm">
+                  <RotateCcw />
+                  {d.followUp.reopen}
+                </Button>
+              }
+            />
+          )}
+          {permissions.followUp && (
+            <Button size="sm" asChild>
+              <Link href={`/tiket/baru?lanjutan=${encodeURIComponent(ticketNo)}`}>
+                <CornerDownRight />
+                {d.followUp.followUp}
+              </Link>
+            </Button>
+          )}
+        </div>
       )}
       {!uat && can("resolved") && (
         <div className="flex justify-end">
@@ -335,7 +418,13 @@ export function InternalProperties({
               <>
                 <Textarea
                   aria-label={d.ticket.messageToClient}
-                  placeholder={to === "need_info" ? d.ticket.questionForClient : d.ticket.optionalMessage}
+                  placeholder={
+                    to === "need_info"
+                      ? d.ticket.questionForClient
+                      : status === "estimating" && to === "in_progress"
+                        ? d.estimate.skipHint
+                        : d.ticket.optionalMessage
+                  }
                   rows={3}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
@@ -391,6 +480,98 @@ export function InternalProperties({
             </NativeSelect>
           </Field>
         )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function AffectedButton({ ticketNo }: { ticketNo: string }) {
+  const { d } = useI18n();
+  const { run, pending, error } = useMutation();
+  return (
+    <>
+      {error && (
+        <p role="alert" className="w-full text-sm">
+          {error}
+        </p>
+      )}
+      <Button size="sm" disabled={pending} onClick={() => run(path(ticketNo, "/affected"), {})}>
+        <Users />
+        {d.similar.affected}
+      </Button>
+    </>
+  );
+}
+
+// ---------- rating (pelapor) ----------
+
+/** Rating 👍/👎 dan komentar setelah tiket Selesai. Pelapor bisa mengubahnya. */
+export function RatingCard({ t }: { t: TicketDetail }) {
+  const { d } = useI18n();
+  const f = d.followUp;
+  const [editing, setEditing] = React.useState(!t.rating);
+  const [value, setValue] = React.useState<"up" | "down" | "">(t.rating?.value ?? "");
+  const [comment, setComment] = React.useState(t.rating?.comment ?? "");
+  const { run, pending, error, fields } = useMutation();
+  if (!t.permissions.rate && !t.rating) return null;
+
+  if (!editing && t.rating) {
+    return (
+      <Card>
+        <CardContent className="flex flex-wrap items-center gap-2 py-3 text-sm">
+          {t.rating.value === "up" ? <ThumbsUp className="size-4" /> : <ThumbsDown className="size-4" />}
+          <span className="font-medium">{t.rating.value === "up" ? f.up : f.down}</span>
+          {t.rating.comment && <span className="text-fg-2">· {t.rating.comment}</span>}
+          {t.permissions.rate && (
+            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setEditing(true)}>
+              {f.change}
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-3 py-4">
+        <div>
+          <p className="font-medium">{f.rateTitle}</p>
+          <p className="text-sm text-fg-2">{f.rateHint}</p>
+        </div>
+        <div role="radiogroup" aria-label={f.rateTitle} className="flex gap-2">
+          {(["up", "down"] as const).map((v) => (
+            <Button
+              key={v}
+              role="radio"
+              aria-checked={value === v}
+              variant={value === v ? "primary" : undefined}
+              onClick={() => setValue(v)}
+            >
+              {v === "up" ? <ThumbsUp /> : <ThumbsDown />}
+              {v === "up" ? f.up : f.down}
+            </Button>
+          ))}
+        </div>
+        {value && (
+          <Field label={f.comment} htmlFor="rating-comment" error={fields.comment}>
+            <Textarea id="rating-comment" rows={2} value={comment} onChange={(e) => setComment(e.target.value)} />
+          </Field>
+        )}
+        {(error || fields.value) && (
+          <p role="alert" className="text-sm">
+            {fields.value || error}
+          </p>
+        )}
+        <Button
+          variant="primary"
+          className="self-end"
+          disabled={!value || pending}
+          onClick={async () => {
+            if (await run(path(t.ticketNo, "/rating"), { value, comment })) setEditing(false);
+          }}
+        >
+          {pending ? d.ticket.sending : f.send}
+        </Button>
       </CardContent>
     </Card>
   );

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, NativeSelect } from "@/components/ui/input";
-import { PriorityIndicator, StatusBadge, TicketNo } from "@/components/app/ticket-bits";
+import { PriorityIndicator, SlaBadge, StatusBadge, TicketNo } from "@/components/app/ticket-bits";
 import { PRIORITY_LABEL, type Audience } from "@/lib/ticket-status";
-import { qs, type ProductOption, type TicketList } from "@/lib/tickets";
+import { qs, type Label, type ProductOption, type TicketList } from "@/lib/tickets";
 import { Time, useI18n } from "@/components/app/i18n";
 import { currentView, type ListParams, type ViewDef } from "@/lib/ticket-params";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ export function ViewTabs({ basePath, params, views }: { basePath: string; params
     <nav aria-label={d.ticket.viewsLabel} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
       {views.map((v) => {
         const active = current === v.key;
-        const href = basePath + qs({ view: v.view, assigned: v.assigned, q: params.q, product: params.product, priority: params.priority });
+        const href = basePath + qs({ view: v.view, assigned: v.assigned, q: params.q, product: params.product, priority: params.priority, label: params.label });
         return (
           <Link
             key={v.key}
@@ -47,11 +48,14 @@ export function ListFilters({
   params,
   products,
   showPriority,
+  labels = [],
 }: {
   basePath: string;
   params: ListParams;
   products: ProductOption[];
   showPriority?: boolean;
+  /** Label internal untuk filter (hanya panel internal). */
+  labels?: Label[];
 }) {
   const { d, tr } = useI18n();
   const multiOrg = new Set(products.map((p) => p.orgCode)).size > 1;
@@ -79,6 +83,16 @@ export function ListFilters({
           {(["urgent", "high", "medium", "low"] as const).map((p) => (
             <option key={p} value={p}>
               {tr(PRIORITY_LABEL[p])}
+            </option>
+          ))}
+        </NativeSelect>
+      )}
+      {labels.length > 0 && (
+        <NativeSelect name="label" defaultValue={params.label ?? ""} className="w-auto" aria-label={d.labelAdmin.filter}>
+          <option value="">{d.labelAdmin.allLabels}</option>
+          {labels.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
             </option>
           ))}
         </NativeSelect>
@@ -121,6 +135,12 @@ export function TicketRows({
           </span>
           <PriorityIndicator priority={t.priority} className="ml-auto md:ml-0" />
           <StatusBadge status={t.status} audience={audience} />
+          {internal && (
+            <span className="flex shrink-0 items-center gap-1 md:w-32 md:justify-end">
+              {t.outOfContract && <Badge variant="outline" title={d.contract.outOfContractHint}>{d.contract.outOfContract}</Badge>}
+              {t.sla && t.sla.state !== "met" && <SlaBadge sla={t.sla} compact />}
+            </span>
+          )}
           {internal && (
             <span className="hidden w-6 md:block" title={t.assignee ? t.assignee.name : d.ticket.unassigned}>
               {t.assignee && <Avatar name={t.assignee.name} size="md" />}

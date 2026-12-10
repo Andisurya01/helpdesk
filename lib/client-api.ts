@@ -43,12 +43,20 @@ export async function apiSend<T = unknown>(path: string, body: unknown, method =
   };
 }
 
+/** File hasil coretan di browser (lihat components/tickets/annotate.tsx); ditandai ke API lewat kolom "annotated". */
+const annotatedFiles = new WeakSet<File>();
+export const markAnnotated = (file: File) => annotatedFiles.add(file);
+export const isAnnotated = (file: File) => annotatedFiles.has(file);
+
 /** Data + lampiran → multipart (kolom "data" berisi JSON, "files" berisi file). Tanpa lampiran tetap JSON biasa. */
 export function withFiles(data: unknown, files: File[]): unknown {
   if (files.length === 0) return data;
   const f = new FormData();
   f.set("data", JSON.stringify(data));
-  for (const file of files) f.append("files", file, file.name);
+  files.forEach((file, i) => {
+    f.append("files", file, file.name);
+    if (annotatedFiles.has(file)) f.append("annotated", String(i));
+  });
   return f;
 }
 

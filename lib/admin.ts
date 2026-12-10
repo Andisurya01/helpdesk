@@ -1,4 +1,5 @@
 // Tipe data induk dari helpdesk-api (/admin/*, khusus Super Admin) dan label tampilannya.
+import type { Contract } from "@/lib/contracts";
 
 export type OrgStatus = "active" | "locked" | "inactive";
 export type ClientRole = "admin" | "member" | "viewer";
@@ -29,6 +30,7 @@ export type ClientProduct = {
   goLiveDate: string | null;
   status: "active" | "inactive";
   openTickets: number;
+  contracts: Contract[];
 };
 
 export type OrgUser = {
@@ -54,6 +56,7 @@ export type OrgDetail = OrgSummary & {
   availableProducts: { id: string; name: string; kind: ProductKind }[];
   developerAccess: AccessGrant[];
   developers: DeveloperOption[];
+  slaPolicies: { id: string; name: string }[];
 };
 
 export type Product = {

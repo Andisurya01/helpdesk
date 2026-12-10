@@ -65,10 +65,12 @@ type AppShellProps = {
   role: string;
   identity: ShellIdentity;
   user: { name: string; email: string; avatarUrl?: string | null };
+  /** Pita di atas layar, mis. mode "Lihat sebagai klien". */
+  banner?: React.ReactNode;
   children: React.ReactNode;
 };
 
-export function AppShell({ variant, role, identity, user, children }: AppShellProps) {
+export function AppShell({ variant, role, identity, user, banner, children }: AppShellProps) {
   const { d, tr, locale } = useI18n();
   const config = variant === "portal" ? portalNav : internalNav;
   const pathname = usePathname();
@@ -119,6 +121,7 @@ export function AppShell({ variant, role, identity, user, children }: AppShellPr
         </Dialog>
 
         <div className="flex min-w-0 flex-1 flex-col">
+          {banner}
           <header className="sticky top-0 z-20 flex h-topbar shrink-0 items-center gap-2 border-b border-line bg-page/90 px-3 backdrop-blur-md md:px-4">
             <Button
               variant="ghost"

@@ -10,6 +10,7 @@ import { Input, NativeSelect, Textarea } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiSend, withFiles } from "@/lib/client-api";
 import { AttachmentPicker, useAttachments } from "@/components/tickets/attachments";
+import { ProductAnnouncements, SimilarTickets } from "@/components/tickets/similar";
 import { PRIORITIES, PRIORITY_LABEL, type Priority } from "@/lib/ticket-status";
 import { TICKET_TYPES, type ProductOption, type TicketType } from "@/lib/tickets";
 import { useI18n } from "@/components/app/i18n";
@@ -18,16 +19,29 @@ import { cn } from "@/lib/utils";
 type Errors = Record<string, string>;
 
 /** Form "Laporkan masalah". Dipakai portal klien dan panel internal (buat atas nama klien). */
-export function TicketForm({ products, detailBase }: { products: ProductOption[]; detailBase: string }) {
+export function TicketForm({
+  products,
+  detailBase,
+  followUp,
+}: {
+  products: ProductOption[];
+  detailBase: string;
+  /** Laporan lanjutan dari tiket lama yang sudah ditutup (batas buka ulang lewat). */
+  followUp?: { ticketNo: string; clientProductId: string; title: string };
+}) {
   const router = useRouter();
   const { d, locale } = useI18n();
-  const [productId, setProductId] = React.useState(products.length === 1 ? products[0].id : "");
+  const [productId, setProductId] = React.useState(
+    followUp && products.some((p) => p.id === followUp.clientProductId) ? followUp.clientProductId : products.length === 1 ? products[0].id : "",
+  );
   const [type, setType] = React.useState<TicketType | "">("");
   const [priority, setPriority] = React.useState<Priority>("medium");
+  const [title, setTitle] = React.useState("");
   const [errors, setErrors] = React.useState<Errors>({});
   const [message, setMessage] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const multiOrg = new Set(products.map((p) => p.orgCode)).size > 1;
+  const customFields = (products.find((p) => p.id === productId)?.fields ?? []).filter((f) => type !== "" && f.types.includes(type));
   const attachments = useAttachments();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -48,6 +62,8 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
       expected: text("expected"),
       actual: text("actual"),
       clientInfo: browserInfo(),
+      followUpOf: followUp?.ticketNo ?? "",
+      customFields: Object.fromEntries(customFields.map((c) => [c.key, text(`custom.${c.key}`)])),
     };
     const res = await apiSend<{ ticketNo: string }>("/tickets", withFiles(data, attachments.files));
     if (res.ok && res.data) {
@@ -76,6 +92,13 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
 
   return (
     <form onSubmit={onSubmit} onPaste={attachments.onPaste} noValidate className="flex flex-col gap-4">
+      {followUp && (
+        <Banner variant="quiet">
+          {d.followUp.followUpOf(followUp.ticketNo)} · {followUp.title}
+        </Banner>
+      )}
+      {err("followUpOf") && <Banner variant="attention">{err("followUpOf")}</Banner>}
+      <ProductAnnouncements clientProductId={productId} />
       <Card>
         <CardHeader>
           <CardTitle>{d.ticket.productAndType}</CardTitle>
@@ -115,8 +138,9 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <Field label={d.ticket.titleField} htmlFor="title" error={err("title")} help={d.ticket.titleHelp}>
-            <Input id="title" name="title" maxLength={200} {...aria("title")} />
+            <Input id="title" name="title" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} {...aria("title")} />
           </Field>
+          <SimilarTickets clientProductId={productId} title={title} client={detailBase === "/tiket"} />
           <Field label={d.ticket.description} htmlFor="description" error={err("description")}>
             <Textarea id="description" name="description" rows={5} {...aria("description")} />
           </Field>
@@ -147,6 +171,38 @@ export function TicketForm({ products, detailBase }: { products: ProductOption[]
                 </Field>
               </div>
             </>
+          )}
+
+          {customFields.length > 0 && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {customFields.map((f) => {
+                const id = `custom.${f.key}`;
+                const label = locale === "en" ? f.labelEn : f.labelId;
+                return (
+                  <Field key={f.key} label={label} htmlFor={id} optional={!f.required} error={err(id)}>
+                    {f.type === "select" ? (
+                      <NativeSelect id={id} name={id} defaultValue="" {...aria(id)}>
+                        <option value="">{d.fields.choose}</option>
+                        {f.options.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </NativeSelect>
+                    ) : (
+                      <Input
+                        id={id}
+                        name={id}
+                        type={f.type === "date" ? "date" : "text"}
+                        inputMode={f.type === "number" ? "decimal" : undefined}
+                        maxLength={500}
+                        {...aria(id)}
+                      />
+                    )}
+                  </Field>
+                );
+              })}
+            </div>
           )}
         </CardContent>
       </Card>

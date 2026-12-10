@@ -1,5 +1,7 @@
 import { Suspense } from "react";
-import { Package } from "lucide-react";
+import Link from "next/link";
+import { ListPlus, Package } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState, PageBody, PageHeader } from "@/components/app/page-header";
@@ -67,7 +69,17 @@ async function ProductList() {
               {p.archived && <Badge variant="muted">{x.archived}</Badge>}
             </>
           }
-          action={<ProductDialog product={p} orgs={orgs} />}
+          action={
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="ghost" asChild>
+                <Link href={`/internal/produk/${p.id}/field`}>
+                  <ListPlus />
+                  <span className="hidden sm:inline">{d.fields.manage}</span>
+                </Link>
+              </Button>
+              <ProductDialog product={p} orgs={orgs} />
+            </div>
+          }
         />
       ))}
     </Card>

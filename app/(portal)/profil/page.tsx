@@ -4,6 +4,7 @@ import { PageBody, PageHeader, Section } from "@/components/app/page-header";
 import { ProfileForm } from "@/components/account/profile-form";
 import { Tr } from "@/components/app/i18n";
 import { NotificationPreferences } from "@/components/account/notification-preferences";
+import { ChannelSettings, type MyChannels } from "@/components/account/channels";
 import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import type { NotificationPreference } from "@/lib/notifications";
@@ -23,12 +24,22 @@ export default function ProfilPage() {
           <Preferences />
         </Suspense>
       </Section>
+      <Section title={<Tr k="channels.title" />} description={<Tr k="channels.description" />}>
+        <Suspense fallback={<Skeleton className="h-40" />}>
+          <Channels />
+        </Suspense>
+      </Section>
     </PageBody>
   );
 }
 
 async function Form() {
   return <ProfileForm me={await getCurrentUser()} />;
+}
+
+async function Channels() {
+  const [me, channels] = await Promise.all([getCurrentUser(), apiGet<MyChannels>("/me/channels")]);
+  return <ChannelSettings initial={channels} internal={me.user.userType === "internal"} />;
 }
 
 async function Preferences() {

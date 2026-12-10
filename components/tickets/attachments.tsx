@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { FileText, Film, Paperclip, X } from "lucide-react";
+import { FileText, Film, Paperclip, PenLine, X } from "lucide-react";
+import { AnnotateDialog } from "@/components/tickets/annotate";
+import { isAnnotated, markAnnotated } from "@/lib/client-api";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/app/i18n";
@@ -45,6 +47,8 @@ export function useAttachments() {
   }, [d]);
 
   const remove = (i: number) => setFiles((cur) => cur.filter((_, j) => j !== i));
+  /** Ganti file (mis. dengan hasil coretan). */
+  const replace = (i: number, file: File) => setFiles((cur) => cur.map((f, j) => (j === i ? file : f)));
   const clear = () => {
     setFiles([]);
     setError("");
@@ -58,7 +62,7 @@ export function useAttachments() {
     add(pasted);
   };
 
-  return { files, error, add, remove, clear, onPaste, setError };
+  return { files, error, add, remove, replace, clear, onPaste, setError };
 }
 
 type AttachmentState = ReturnType<typeof useAttachments>;
@@ -68,6 +72,7 @@ export function AttachmentPicker({ state, compact, serverError }: { state: Attac
   const { d } = useI18n();
   const input = React.useRef<HTMLInputElement>(null);
   const [over, setOver] = React.useState(false);
+  const [editing, setEditing] = React.useState<number | null>(null);
   const error = serverError || state.error;
 
   return (
@@ -125,6 +130,12 @@ export function AttachmentPicker({ state, compact, serverError }: { state: Attac
               <FileThumb file={f} />
               <span className="max-w-44 truncate">{f.name}</span>
               <span className="text-fg-3">{formatBytes(f.size)}</span>
+              {ANNOTATABLE.includes(f.type) && (
+                <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={() => setEditing(i)}>
+                  <PenLine />
+                  {isAnnotated(f) ? d.annotate.again : d.annotate.open}
+                </Button>
+              )}
               <Button type="button" size="icon-sm" variant="ghost" aria-label={d.ticket.remove(f.name)} onClick={() => state.remove(i)}>
                 <X />
               </Button>
@@ -137,9 +148,22 @@ export function AttachmentPicker({ state, compact, serverError }: { state: Attac
           {error}
         </p>
       )}
+      {editing !== null && state.files[editing] && (
+        <AnnotateDialog
+          file={state.files[editing]}
+          open
+          onOpenChange={(o) => !o && setEditing(null)}
+          onSave={(file) => {
+            markAnnotated(file);
+            state.replace(editing, file);
+          }}
+        />
+      )}
     </div>
   );
 }
+
+const ANNOTATABLE = ["image/png", "image/jpeg", "image/webp"];
 
 function FileThumb({ file }: { file: File }) {
   const [src, setSrc] = React.useState<string | null>(null);

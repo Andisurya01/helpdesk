@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/feedback";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState, MetricCard, PageBody, Section } from "@/components/app/page-header";
 import { ClientProductDialog, UserDialog } from "@/components/admin/org-dialogs";
+import { ContractDialog, ContractList } from "@/components/admin/contract-dialog";
 import { OrgForm } from "@/components/admin/org-form";
 import { GrantAccessDialog, RevokeAccessButton } from "@/components/admin/team-dialogs";
 import { requireSuperAdmin } from "@/lib/session";
@@ -19,6 +20,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 import { pageTitle } from "@/lib/i18n/metadata";
 import { ListRow } from "@/components/app/list-row";
+import { ViewAsButton } from "@/components/account/view-as";
 
 export const generateMetadata = pageTitle("Detail PT", "Company details");
 
@@ -86,7 +88,8 @@ async function Detail({ params }: Props) {
             ) : (
               <Card className="overflow-hidden">
                 {org.clientProducts.map((cp) => (
-                  <div key={cp.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 text-sm last:border-b-0", cp.status === "inactive" && "text-fg-3")}>
+                  <div key={cp.id} className="flex flex-col gap-2 border-b border-line px-3 py-2.5 last:border-b-0">
+                  <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm", cp.status === "inactive" && "text-fg-3")}>
                     <span className="min-w-40 flex-1 font-medium">{cp.productName}</span>
                     <span className="text-xs text-fg-3">{x.productKind[cp.productKind]}</span>
                     {cp.installedVersion && <span className="font-mono text-xs text-fg-2">v{cp.installedVersion}</span>}
@@ -98,6 +101,11 @@ async function Detail({ params }: Props) {
                     <span className="text-xs text-fg-2 tabular">{x.openTickets(cp.openTickets)}</span>
                     {cp.status === "inactive" && <Badge variant="muted">{x.inactive}</Badge>}
                     <ClientProductDialog orgId={org.id} cp={cp} />
+                  </div>
+                  <div className="flex flex-col gap-2 rounded-md bg-sunken px-2.5 py-2 sm:flex-row sm:items-start sm:justify-between">
+                    <ContractList clientProductId={cp.id} productName={cp.productName} policies={org.slaPolicies} contracts={cp.contracts} />
+                    <ContractDialog clientProductId={cp.id} productName={cp.productName} policies={org.slaPolicies} />
+                  </div>
                   </div>
                 ))}
               </Card>
@@ -133,7 +141,12 @@ async function Detail({ params }: Props) {
                         </span>
                       </>
                     }
-                    action={<UserDialog orgId={org.id} user={u} products={org.clientProducts} />}
+                    action={
+                      <div className="flex items-center gap-1">
+                        {u.status === "active" && <ViewAsButton userId={u.id} name={u.name} />}
+                        <UserDialog orgId={org.id} user={u} products={org.clientProducts} />
+                      </div>
+                    }
                   />
                 ))}
               </Card>

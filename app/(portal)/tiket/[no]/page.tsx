@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { PageBody } from "@/components/app/page-header";
-import { ClientActions, ReplyComposer } from "@/components/tickets/ticket-actions";
+import { ClientActions, RatingCard, ReplyComposer } from "@/components/tickets/ticket-actions";
+import { ApprovalPanel, EstimateCard } from "@/components/tickets/estimate";
+import { SecretsPanel, WatchButton } from "@/components/tickets/workbench";
 import { CreatedNotice, DetailSkeleton, InfoPanel, ReportCard, TicketHeader, Timeline } from "@/components/tickets/ticket-view";
 import { apiGet } from "@/lib/server-api";
 import type { TicketDetail } from "@/lib/tickets";
@@ -34,12 +36,21 @@ async function Detail({ params, searchParams }: Props) {
       <TicketHeader t={t} audience="client" />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <ClientActions ticketNo={t.ticketNo} status={t.status} permissions={t.permissions} />
+          {t.permissions.approve && <ApprovalPanel t={t} />}
+          <ClientActions ticketNo={t.ticketNo} status={t.status} permissions={t.permissions} meAffected={t.meAffected} />
+          <RatingCard t={t} />
+          <EstimateCard t={t} />
           <ReportCard t={t} />
           <Timeline t={t} audience="client" />
           {t.permissions.reply && <ReplyComposer ticketNo={t.ticketNo} canInternal={false} />}
         </div>
-        <InfoPanel t={t} audience="client" />
+        <div className="flex flex-col gap-4">
+          <InfoPanel t={t} audience="client" />
+          <SecretsPanel t={t} />
+          <div className="flex justify-end">
+            <WatchButton t={t} />
+          </div>
+        </div>
       </div>
     </>
   );

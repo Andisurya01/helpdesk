@@ -204,9 +204,45 @@ async function Dashboard({ searchParams }: Props) {
         </CardContent>
       </Card>
 
-      <p className="text-xs text-fg-3">{x.slaLater}</p>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t.dash.slaTitle}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <MetricCard label={t.dash.slaFirst} value={pct(d.slaFirstResponsePct)} hint={inPeriod} mono />
+            <MetricCard label={t.dash.slaResolution} value={pct(d.slaResolutionPct)} hint={inPeriod} mono />
+            <MetricCard label={t.dash.slaBreachedOpen} value={d.slaBreachedOpen} hint={x.now} mono />
+            <MetricCard label={t.dash.outOfContract} value={d.outOfContractOpen} hint={x.now} mono />
+          </div>
+          {d.slaMeasured === 0 && <p className="text-xs text-fg-3">{t.dash.slaEmpty}</p>}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t.dash.ratingTitle}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <MetricCard
+              label={t.dash.ratingTitle}
+              value={pct(d.ratingUp + d.ratingDown > 0 ? (d.ratingUp * 100) / (d.ratingUp + d.ratingDown) : null)}
+              hint={inPeriod}
+              mono
+            />
+            <MetricCard label={`👍 ${t.dash.ratingUp}`} value={d.ratingUp} hint={inPeriod} mono />
+            <MetricCard label={`👎 ${t.dash.ratingDown}`} value={d.ratingDown} hint={inPeriod} mono />
+          </div>
+          {d.ratingUp + d.ratingDown === 0 && <p className="text-xs text-fg-3">{t.dash.ratingEmpty}</p>}
+        </CardContent>
+      </Card>
     </div>
   );
+}
+
+function pct(n: number | null) {
+  return n === null ? "—" : `${Math.round(n)}%`;
 }
 
 function Num({ n }: { n: number }) {

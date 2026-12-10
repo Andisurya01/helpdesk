@@ -5,6 +5,7 @@ import { ShellSkeleton } from "@/components/app/shell-skeleton";
 import { getCurrentUser } from "@/lib/session";
 import { I18nProvider } from "@/components/app/i18n";
 import { asLocale, DICTS } from "@/lib/i18n/dict";
+import { ViewAsBanner } from "@/components/account/view-as";
 
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -27,6 +28,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
         role={me.user.clientRole ?? ""}
         identity={{ orgCode: me.organization.code, title: me.organization.name, subtitle: d.roles[me.user.clientRole ?? ""] }}
         user={{ name: me.user.name, email: me.user.email, avatarUrl: me.user.avatarUrl }}
+        banner={me.user.viewAs && <ViewAsBanner name={me.user.name} org={me.organization.name} byName={me.user.viewAs.byName} />}
       >
         {children}
       </AppShell>
