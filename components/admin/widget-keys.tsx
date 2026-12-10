@@ -247,7 +247,7 @@ $userHash = hash_hmac('sha256', strtolower(trim($email)), getenv('HELPDESK_WIDGE
   );
 }
 
-function CopyBlock({ label, value, hint }: { label: string; value: string; hint?: string }) {
+export function CopyBlock({ label, value, hint }: { label: string; value: string; hint?: string }) {
   const { d } = useI18n();
   const [copied, setCopied] = React.useState(false);
   return (

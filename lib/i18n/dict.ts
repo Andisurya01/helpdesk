@@ -5,6 +5,7 @@
 import { F2_DICTS } from "@/lib/i18n/dict-fase2";
 import { F3_DICTS } from "@/lib/i18n/dict-fase3";
 import { F4_DICTS } from "@/lib/i18n/dict-fase4";
+import { F4_GIT_DICTS } from "@/lib/i18n/dict-fase4-git";
 
 export type Locale = "id" | "en";
 export const LOCALES: Locale[] = ["id", "en"];
@@ -515,7 +516,7 @@ const id = {
       sla: ["SLA dan jam kerja", "Paket SLA, kalender kerja, hari libur."],
       rules: ["Aturan otomatis", "Pengingat butuh info, tutup otomatis, balasan di luar jam kerja."],
       labels: ["Label dan template balasan", "Label tiket dan template balasan dua bahasa."],
-      integrations: ["Integrasi", "Telegram dan webhook Git."],
+      integrations: ["Integrasi", "Webhook GitHub: commit dan PR tercatat di tiket."],
       audit: ["Audit log", "Semua aksi penting, filter per pelaku dan PT."],
       profile: ["Profil dan notifikasi", "Nama, bahasa, zona waktu, dan notifikasi Anda."],
     } as Record<string, [string, string]>,
@@ -601,6 +602,7 @@ const id = {
   ...F2_DICTS.id,
   ...F3_DICTS.id,
   ...F4_DICTS.id,
+  ...F4_GIT_DICTS.id,
 };
 
 export type Dict = typeof id;
@@ -1089,7 +1091,7 @@ const en: Dict = {
       sla: ["SLA and working hours", "SLA plans, working calendar, holidays."],
       rules: ["Automation rules", "Needs-info reminders, auto-close, out-of-hours replies."],
       labels: ["Labels and reply templates", "Ticket labels and bilingual reply templates."],
-      integrations: ["Integrations", "Telegram and Git webhooks."],
+      integrations: ["Integrations", "GitHub webhook: commits and PRs recorded on tickets."],
       audit: ["Audit log", "Every important action, filterable by actor and company."],
       profile: ["Profile and notifications", "Your name, language, time zone, and notifications."],
     },
@@ -1175,6 +1177,7 @@ const en: Dict = {
   ...F2_DICTS.en,
   ...F3_DICTS.en,
   ...F4_DICTS.en,
+  ...F4_GIT_DICTS.en,
 };
 
 export const DICTS: Record<Locale, Dict> = { id, en };

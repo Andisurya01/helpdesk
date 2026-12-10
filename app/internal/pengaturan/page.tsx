@@ -21,7 +21,7 @@ const ITEMS: Item[] = [
   { key: "sla", href: "/internal/pengaturan/sla", superAdmin: true },
   { key: "rules", href: "/internal/pengaturan/aturan", superAdmin: true },
   { key: "labels", href: "/internal/pengaturan/label" },
-  { key: "integrations", superAdmin: true },
+  { key: "integrations", href: "/internal/pengaturan/integrasi", superAdmin: true },
   { key: "audit", superAdmin: true },
   { key: "profile", href: "/internal/pengaturan/profil" },
 ];
