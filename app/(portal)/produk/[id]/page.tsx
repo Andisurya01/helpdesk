@@ -1,17 +1,23 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, History } from "lucide-react";
+import { ArrowLeft, BookOpen, ExternalLink, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/feedback";
 import { EmptyState, PageBody, PageHeader, Section } from "@/components/app/page-header";
 import { Time, Tr } from "@/components/app/i18n";
 import { StatusBadge, TicketNo } from "@/components/app/ticket-bits";
+import { KBCardRows } from "@/components/kb/kb-bits";
 import { apiGet } from "@/lib/server-api";
 import { getI18n } from "@/lib/i18n/server";
 import type { ChangelogProduct } from "@/lib/releases";
+import type { KBGroup } from "@/lib/kb";
+import { cn } from "@/lib/utils";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const load = async (id: string) =>
   (await apiGet<{ items: ChangelogProduct[] }>(`/changelog?clientProductId=${encodeURIComponent(id)}`)).items[0];
@@ -38,10 +44,19 @@ export default function ProdukDetailPage(props: Props) {
   );
 }
 
-async function Content({ params }: Props) {
-  const { id } = await params;
-  const [p, { d }] = await Promise.all([load(id), getI18n()]);
+async function Content({ params, searchParams }: Props) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const help = sp.tab === "bantuan";
+  const [p, { d }, kb] = await Promise.all([
+    load(id),
+    getI18n(),
+    help ? apiGet<{ groups: KBGroup[] }>(`/kb?clientProductId=${encodeURIComponent(id)}`) : null,
+  ]);
   const x = d.release;
+  const tabs = [
+    { key: "", label: d.kb.tabChangelog },
+    { key: "bantuan", label: d.kb.tabHelp },
+  ];
   return (
     <>
       <PageHeader
@@ -63,6 +78,25 @@ async function Content({ params }: Props) {
           )
         }
       />
+      <nav className="flex flex-wrap gap-1 text-sm" aria-label={p.productName}>
+        {tabs.map((t) => (
+          <Link
+            key={t.key}
+            href={t.key ? `/produk/${id}?tab=${t.key}` : `/produk/${id}`}
+            aria-current={(help ? "bantuan" : "") === t.key ? "page" : undefined}
+            className={cn("rounded-md px-2.5 py-1 text-fg-2 hover:bg-hover", (help ? "bantuan" : "") === t.key && "bg-subtle text-fg")}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+      {kb ? (
+        kb.groups.length === 0 ? (
+          <EmptyState icon={<BookOpen />} title={d.kb.productEmpty} />
+        ) : (
+          <KBCardRows items={kb.groups.flatMap((g) => g.items)} />
+        )
+      ) : (
       <Section title={x.changelog} description={x.changelogHint}>
         {p.releases.length === 0 ? (
           <EmptyState icon={<History />} title={x.noChangelog} />
@@ -98,6 +132,7 @@ async function Content({ params }: Props) {
           </ol>
         )}
       </Section>
+      )}
     </>
   );
 }

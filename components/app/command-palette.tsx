@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { Building2, CornerDownLeft, Loader2, Package, Search, Ticket, type LucideIcon } from "lucide-react";
+import { BookOpen, Building2, CornerDownLeft, Loader2, Package, Search, Ticket, type LucideIcon } from "lucide-react";
 import { Kbd } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/app/ticket-bits";
 import { PUBLIC_API_URL } from "@/lib/api";
@@ -16,6 +16,8 @@ type SearchResult = {
   tickets: { ticketNo: string; title: string; status: TicketStatus; productName: string; orgCode: string; match: "no" | "title" | "body" }[];
   products: { clientProductId: string; name: string; orgCode: string; orgName: string }[];
   orgs: { id: string; code: string; name: string }[];
+  /** Artikel knowledge base (klien: terbit + publik; internal: juga draf). */
+  articles?: { id: string; slug: string; locale: string; title: string; status: string; productName: string | null }[];
 };
 
 type Item = {
@@ -28,7 +30,7 @@ type Item = {
   side?: React.ReactNode;
 };
 
-const EMPTY: SearchResult = { tickets: [], products: [], orgs: [] };
+const EMPTY: SearchResult = { tickets: [], products: [], orgs: [], articles: [] };
 
 /** Buka/tutup dengan Ctrl+K (⌘K di Mac). Dipakai tombol cari di topbar. */
 export function useCommandPalette() {
@@ -132,6 +134,17 @@ export function CommandPalette({
         hint: variant === "internal" ? `${pr.orgCode} · ${pr.orgName} — ${p.productTickets}` : p.productTicketsPortal,
       });
     }
+    for (const a of res.articles ?? []) {
+      out.push({
+        id: `a:${a.id}`,
+        group: d.kb.paletteGroup,
+        href: variant === "portal" ? `/bantuan/${a.slug}?lang=${a.locale}` : `/internal/bantuan/${a.id}`,
+        icon: BookOpen,
+        label: a.title,
+        hint: `${a.productName ?? d.kb.general} · ${a.locale.toUpperCase()}`,
+        side: variant === "internal" && a.status === "draft" ? <span className="text-xs text-fg-3">{d.kb.status.draft}</span> : undefined,
+      });
+    }
     for (const pg of pages) {
       const label = tr(pg.label);
       if (!needle || label.toLowerCase().includes(needle)) {
@@ -139,7 +152,7 @@ export function CommandPalette({
       }
     }
     return out;
-  }, [res, pages, needle, base, variant, p, tr]);
+  }, [res, pages, needle, base, variant, p, d, tr]);
 
   function go(item: Item | undefined) {
     if (!item) return;

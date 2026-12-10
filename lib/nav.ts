@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Building2,
   ChartNoAxesColumn,
   CircleUserRound,
@@ -34,6 +35,7 @@ export const portalNav: NavConfig = {
         { href: "/", label: { id: "Beranda", en: "Home" }, icon: House },
         { href: "/tiket", label: { id: "Tiket", en: "Tickets" }, icon: Ticket },
         { href: "/produk", label: { id: "Produk", en: "Products" }, icon: Package },
+        { href: "/bantuan", label: { id: "Bantuan", en: "Help" }, icon: BookOpen },
       ],
     },
     {
@@ -66,6 +68,7 @@ export const internalNav: NavConfig = {
         { href: "/internal/klien", label: { id: "Klien", en: "Clients" }, icon: Building2, roles: ["super_admin"] },
         { href: "/internal/produk", label: { id: "Produk", en: "Products" }, icon: Package, roles: ["super_admin"] },
         { href: "/internal/pengumuman", label: { id: "Pengumuman", en: "Announcements" }, icon: Megaphone, roles: ["super_admin"] },
+        { href: "/internal/bantuan", label: { id: "Bantuan", en: "Help articles" }, icon: BookOpen },
         { href: "/internal/laporan", label: { id: "Laporan", en: "Reports" }, icon: FileText },
       ],
     },
