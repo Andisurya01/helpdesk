@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Hasil build skrip widget (sumber di widget/src).
+    "public/widget/v1.js",
   ]),
 ]);
 

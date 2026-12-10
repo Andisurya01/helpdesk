@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo widget lapor masalah</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--fg:#16181d;--fg2:#5b6170;--line:#dfe2e8;--accent:#3b5b8c}
+  @media (prefers-color-scheme:dark){:root{--bg:#111318;--card:#17191e;--fg:#e8eaee;--fg2:#a0a6b3;--line:#2e323b;--accent:#7f9cc9}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+  header h1{margin:0;font-size:16px;font-weight:500}
+  header p{margin:2px 0 0;color:var(--fg2);font-size:13px}
+  main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:12px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  h2{margin:0 0 8px;font-size:14px;font-weight:500}
+  label{display:block;font-size:12.5px;font-weight:500;margin:8px 0 3px}
+  input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;font:inherit}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+  .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  button{padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .hint{color:var(--fg2);font-size:12.5px;margin:6px 0 0}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+  #status{font-size:12.5px;color:var(--fg2)}
+</style>
+<script>
+  // Stub antrean: panggilan sebelum v1.js termuat disimpan lalu dijalankan saat skrip siap.
+  window.HelpdeskWidget = window.HelpdeskWidget || { q: [],
+    identify: function () { this.q.push(["identify"].concat([].slice.call(arguments))); },
+    open: function () { this.q.push(["open"]); } };
+</script>
+</head>
+<body>
+<header>
+  <h1>Demo widget lapor masalah</h1>
+  <p>Halaman uji lokal (http://localhost:3005/widget/demo.html). Bukan bagian aplikasi.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Pasang widget</h2>
+    <div class="row">
+      <div><label for="key">Kunci (data-key)</label><input id="key" placeholder="wk_…" autocomplete="off"></div>
+      <div><label for="api">URL API (data-api)</label><input id="api" placeholder="http://localhost:8095"></div>
+      <div><label for="lang">Bahasa (data-lang, kosong = browser)</label><input id="lang" placeholder="id / en"></div>
+    </div>
+    <div class="acts">
+      <button class="primary" id="load">Simpan &amp; muat ulang</button>
+      <button id="open">HelpdeskWidget.open()</button>
+    </div>
+    <p class="hint">Buat kunci di Internal → Klien → (PT) → tab <b>Kunci widget</b> dengan domain <code>http://localhost:3005</code>.
+      Nilai disimpan di localStorage browser ini saja. <span id="status"></span></p>
+  </section>
+
+  <section>
+    <h2>2. Identitas (opsional)</h2>
+    <div class="row">
+      <div><label for="email">Email</label><input id="email" type="email" placeholder="admin@uji.test"></div>
+      <div><label for="name">Nama</label><input id="name" placeholder="Admin Uji"></div>
+      <div><label for="secret">Rahasia whs_… (HANYA untuk demo)</label><input id="secret" type="password" autocomplete="off" placeholder="whs_…"></div>
+    </div>
+    <div class="acts">
+      <button id="identify">identify() bertanda tangan</button>
+      <button id="identify-unsigned">identify() tanpa userHash</button>
+      <button id="forget">identify(null)</button>
+    </div>
+    <p class="hint">Di produk sungguhan userHash dihitung di <b>backend</b>; rahasia tidak boleh ada di halaman. Demo ini menghitungnya
+      di browser (WebCrypto) hanya supaya mudah diuji. Rahasia tidak disimpan.</p>
+  </section>
+
+  <section>
+    <h2>3. Buat error console</h2>
+    <div class="acts">
+      <button id="e1">console.error()</button>
+      <button id="e2">throw Error (window.onerror)</button>
+      <button id="e3">Promise.reject (unhandledrejection)</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Data contoh (coba blur di screenshot)</h2>
+    <table>
+      <thead><tr><th>Nama</th><th>No. rekening</th><th>Saldo</th></tr></thead>
+      <tbody>
+        <tr><td>Budi Contoh</td><td>1234-5678-90</td><td>Rp 12.500.000</td></tr>
+        <tr><td>Sari Contoh</td><td>9876-5432-10</td><td>Rp 3.200.000</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<script>
+  (function () {
+    var get = function (k) { try { return localStorage.getItem("hd-demo-" + k) || ""; } catch (e) { return ""; } };
+    var set = function (k, v) { try { localStorage.setItem("hd-demo-" + k, v); } catch (e) {} };
+    var $ = function (id) { return document.getElementById(id); };
+    var q = new URLSearchParams(location.search);
+    ["key", "api", "lang"].forEach(function (k) { $(k).value = q.get(k) || get(k) || (k === "api" ? "http://localhost:8095" : ""); });
+
+    $("load").onclick = function () {
+      ["key", "api", "lang"].forEach(function (k) { set(k, $(k).value.trim()); });
+      location.href = location.pathname;
+    };
+    $("open").onclick = function () { window.HelpdeskWidget.open(); };
+
+    var key = $("key").value.trim();
+    if (key) {
+      var s = document.createElement("script");
+      s.src = "/widget/v1.js?v=" + Date.now();
+      s.async = true;
+      s.dataset.key = key;
+      s.dataset.api = $("api").value.trim();
+      if ($("lang").value.trim()) s.dataset.lang = $("lang").value.trim();
+      document.body.appendChild(s);
+      $("status").textContent = "Skrip dimuat. Bila tombol tidak muncul: kunci/domain salah atau API mati (lihat Network).";
+    } else {
+      $("status").textContent = "Isi kunci lalu klik Simpan & muat ulang.";
+    }
+
+    async function hmacHex(secret, msg) {
+      var enc = new TextEncoder();
+      var k = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      var sig = await crypto.subtle.sign("HMAC", k, enc.encode(msg));
+      return Array.from(new Uint8Array(sig)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }
+    $("identify").onclick = async function () {
+      var email = $("email").value, secret = $("secret").value.trim();
+      if (!email || !secret) { alert("Isi email dan rahasia whs_…"); return; }
+      var userHash = await hmacHex(secret, email.trim().toLowerCase());
+      window.HelpdeskWidget.identify({ email: email, name: $("name").value, userHash: userHash });
+      alert("identify() dipanggil dengan userHash.");
+    };
+    $("identify-unsigned").onclick = function () {
+      window.HelpdeskWidget.identify({ email: $("email").value, name: $("name").value });
+      alert("identify() dipanggil tanpa userHash (laporan jadi tamu / tidak terverifikasi).");
+    };
+    $("forget").onclick = function () { window.HelpdeskWidget.identify(null); alert("Identitas dihapus."); };
+    $("e1").onclick = function () { console.error("Demo: gagal memuat data", { kode: 500 }); };
+    $("e2").onclick = function () { setTimeout(function () { throw new Error("Demo: TypeError di halaman"); }); };
+    $("e3").onclick = function () { Promise.reject(new Error("Demo: permintaan API ditolak")); };
+  })();
+</script>
+</body>
+</html>

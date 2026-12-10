@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -p 3005",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "widget:build": "tsc -p widget && vite build -c widget/vite.config.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -27,8 +28,10 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "modern-screenshot": "^4.7.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^6.4.6"
   },
   "packageManager": "pnpm@12.23.0"
 }
