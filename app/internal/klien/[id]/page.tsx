@@ -21,6 +21,8 @@ import { cn } from "@/lib/utils";
 import { pageTitle } from "@/lib/i18n/metadata";
 import { ListRow } from "@/components/app/list-row";
 import { ViewAsButton } from "@/components/account/view-as";
+import { WidgetKeysTab } from "@/components/admin/widget-keys";
+import type { WidgetProductKeys } from "@/lib/widget";
 
 export const generateMetadata = pageTitle("Detail PT", "Company details");
 
@@ -45,7 +47,11 @@ export default function DetailPTPage({ params }: Props) {
 async function Detail({ params }: Props) {
   await requireSuperAdmin();
   const { id } = await params;
-  const [org, { d }] = await Promise.all([apiGet<OrgDetail>(`/admin/organizations/${encodeURIComponent(id)}`), getI18n()]);
+  const [org, widget, { d }] = await Promise.all([
+    apiGet<OrgDetail>(`/admin/organizations/${encodeURIComponent(id)}`),
+    apiGet<{ items: WidgetProductKeys[] }>(`/admin/organizations/${encodeURIComponent(id)}/widget-keys`),
+    getI18n(),
+  ]);
   const x = d.internal;
   const productName = new Map(org.clientProducts.map((p) => [p.id, p.productName]));
 
@@ -70,6 +76,7 @@ async function Detail({ params }: Props) {
           <TabsTrigger value="produk">{x.tabProducts}</TabsTrigger>
           <TabsTrigger value="pengguna">{x.tabUsers}</TabsTrigger>
           <TabsTrigger value="akses">{x.tabAccess}</TabsTrigger>
+          <TabsTrigger value="widget">{d.widget.tab}</TabsTrigger>
           <TabsTrigger value="profil">{x.tabProfile}</TabsTrigger>
         </TabsList>
 
@@ -190,6 +197,10 @@ async function Detail({ params }: Props) {
               </Card>
             )}
           </Section>
+        </TabsContent>
+
+        <TabsContent value="widget">
+          <WidgetKeysTab items={widget.items} />
         </TabsContent>
 
         <TabsContent value="profil">

@@ -4,6 +4,7 @@
 
 import { F2_DICTS } from "@/lib/i18n/dict-fase2";
 import { F3_DICTS } from "@/lib/i18n/dict-fase3";
+import { F4_DICTS } from "@/lib/i18n/dict-fase4";
 
 export type Locale = "id" | "en";
 export const LOCALES: Locale[] = ["id", "en"];
@@ -599,6 +600,7 @@ const id = {
   },
   ...F2_DICTS.id,
   ...F3_DICTS.id,
+  ...F4_DICTS.id,
 };
 
 export type Dict = typeof id;
@@ -1172,6 +1174,7 @@ const en: Dict = {
   },
   ...F2_DICTS.en,
   ...F3_DICTS.en,
+  ...F4_DICTS.en,
 };
 
 export const DICTS: Record<Locale, Dict> = { id, en };
