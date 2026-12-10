@@ -196,7 +196,7 @@ export function IssueActions({ issue }: { issue: Issue }) {
 }
 
 /** Form satu kolom nomor tiket (tautkan ke issue / terkait / gabung). */
-function TicketNoForm({
+export function TicketNoForm({
   label,
   hint,
   button,
@@ -270,7 +270,7 @@ export function UnlinkIssueTicket({ issueId, ticketNo }: { issueId: string; tick
 }
 
 /** Seperti useSubmit, tetapi mengembalikan error langsung (untuk form kecil tanpa state kolom). */
-function useRawSend() {
+export function useRawSend() {
   const router = useRouter();
   const send = React.useCallback(
     async (path: string, body: unknown, method = "POST") => {

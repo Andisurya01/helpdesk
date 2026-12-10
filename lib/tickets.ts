@@ -123,6 +123,7 @@ export type TicketPermissions = {
   relate?: boolean;
   merge?: boolean;
   issue?: boolean;
+  release?: boolean;
 };
 
 export type Label = { id: string; name: string; color: string | null };
@@ -199,8 +200,11 @@ export type TicketDetail = TicketSummary & {
   issue?: IssueRef;
   mergedInto: TicketRef | null;
   mergedFrom: TicketRef[] | null;
+  /** Rilis tiket; klien hanya menerimanya setelah terpasang di production PT-nya (tanpa id/status). */
+  release?: ReleaseRef;
 };
 
+export type ReleaseRef = { id?: string; version: string; status?: string; deployedAt: string | null };
 export type IssueRef = { id: string; title: string; status: "open" | "resolved" };
 export type TicketRef = { ticketNo: string; title: string; status: TicketStatus };
 

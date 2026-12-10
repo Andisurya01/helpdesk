@@ -205,6 +205,10 @@ function describeEvent(e: TicketEvent, audience: Audience, d: Dict, locale: Loca
       return d.rel.evUnlinked(String(e.new?.ticketNo ?? ""));
     case "merged_into":
       return d.rel.evMergedInto(String(e.new?.ticketNo ?? ""));
+    case "release_changed":
+      return d.release.evChanged(String(e.old?.version ?? ""), String(e.new?.version ?? ""));
+    case "deployed":
+      return d.release.evDeployed(String(e.new?.version ?? ""));
     case "merged_from":
       return d.rel.evMergedFrom(String(e.new?.ticketNo ?? ""));
     default:
@@ -260,6 +264,23 @@ export function InfoPanel({ t, audience }: { t: TicketDetail; audience: Audience
                   <span>{t.rating.value === "up" ? `👍 ${d.followUp.up}` : `👎 ${d.followUp.down}`}</span>
                   {t.rating.comment && <span className="text-xs text-fg-2">{t.rating.comment}</span>}
                 </span>
+              }
+            />
+          )}
+          {t.release && (
+            <Row
+              label={d.release.panel}
+              value={
+                t.release.deployedAt ? (
+                  <span className="flex flex-col gap-0.5">
+                    <span>{d.release.inProduction(t.release.version)}</span>
+                    <span className="text-xs text-fg-2">
+                      <Time iso={t.release.deployedAt} />
+                    </span>
+                  </span>
+                ) : (
+                  `${t.release.version}${t.release.status ? ` · ${d.release.status[t.release.status]}` : ""}`
+                )
               }
             />
           )}

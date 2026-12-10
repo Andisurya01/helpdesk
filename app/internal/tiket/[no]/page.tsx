@@ -11,6 +11,7 @@ import { apiGet } from "@/lib/server-api";
 import type { Label, Option, ReplyTemplate, TicketDetail } from "@/lib/tickets";
 import { SecretsPanel, WorkPanel } from "@/components/tickets/workbench";
 import { RelationsPanel } from "@/components/tickets/issues";
+import { TicketReleasePanel } from "@/components/tickets/releases";
 import type { IssueList } from "@/lib/issues";
 
 /** Judul tab = nomor tiket, mis. "UJ-0001 · Helpdesk". */
@@ -51,10 +52,13 @@ async function Detail({ params, searchParams }: Props) {
   ]);
   const usable = templates.items.filter((x) => !x.productId || x.productId === t.productId);
   // Issue terbuka untuk produk tiket ini (pilihan di panel relasi).
-  const issues =
+  // Issue terbuka dan rilis yang belum terpasang untuk produk tiket ini (pilihan di panel samping).
+  const [issues, releases] = await Promise.all([
     t.permissions.issue && t.productId
-      ? await apiGet<IssueList>(`/issues?status=open&productId=${encodeURIComponent(t.productId)}`)
-      : { items: [], products: [] };
+      ? apiGet<IssueList>(`/issues?status=open&productId=${encodeURIComponent(t.productId)}`)
+      : { items: [], products: [] },
+    t.permissions.release ? apiGet<{ items: Option[] }>(`${path}/releases`) : { items: [] },
+  ]);
   return (
     <>
       {sp.baru && <CreatedNotice ticketNo={t.ticketNo} />}
@@ -85,6 +89,7 @@ async function Detail({ params, searchParams }: Props) {
           />
           <WorkPanel t={t} allLabels={labels.items} meId={me.user.id} superAdmin={me.user.internalRole === "super_admin"} />
           <RelationsPanel t={t} openIssues={issues.items} />
+          <TicketReleasePanel t={t} options={releases.items} />
           <SecretsPanel t={t} />
           <EstimateCard t={t} />
           <SlaPanel t={t} />
