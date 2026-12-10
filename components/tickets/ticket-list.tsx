@@ -123,6 +123,7 @@ export function TicketRows({
         <Link
           key={t.ticketNo}
           href={`${hrefBase}/${t.ticketNo}`}
+          data-ticket-row
           className={cn(
             "flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 last:border-b-0 hover:bg-hover md:flex-nowrap",
             internal && t.priority === "urgent" && "border-l-[3px] border-l-fg",

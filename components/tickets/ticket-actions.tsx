@@ -17,6 +17,7 @@ import { useMentions } from "@/components/tickets/mentions";
 import { PRIORITIES, PRIORITY_LABEL, statusDisplay, type Priority, type TicketStatus } from "@/lib/ticket-status";
 import { type Option, type ReplyTemplate, type TicketDetail, type TicketPermissions } from "@/lib/tickets";
 import { useI18n } from "@/components/app/i18n";
+import { COMPOSE_EVENT } from "@/components/tickets/shortcuts";
 
 const path = (no: string, rest: string) => `/tickets/${encodeURIComponent(no)}${rest}`;
 
@@ -73,6 +74,22 @@ export function ReplyComposer({
   const canSend = body.trim() !== "" || attachments.files.length > 0;
   const mention = useMentions({ people, value: body, setValue: setBody, enabled: internal && people.length > 0 });
   const { onMentionKey, ...mentionProps } = mention.textareaProps;
+
+  // Pintasan R / N (components/tickets/shortcuts.tsx): pilih tab lalu fokus ke kolom tulis.
+  React.useEffect(() => {
+    function onCompose(e: Event) {
+      const want = (e as CustomEvent<"public" | "internal">).detail;
+      if (want === "internal" && !canInternal) return;
+      setMode(want);
+      requestAnimationFrame(() => {
+        const el = document.getElementById("composer-body");
+        el?.focus();
+        el?.scrollIntoView({ block: "center" });
+      });
+    }
+    window.addEventListener(COMPOSE_EVENT, onCompose);
+    return () => window.removeEventListener(COMPOSE_EVENT, onCompose);
+  }, [canInternal]);
 
   const setsStatus = !internal && template?.setsStatus && transitions.includes(template.setsStatus) ? template.setsStatus : null;
 
@@ -136,6 +153,7 @@ export function ReplyComposer({
         )}
         <Textarea
           {...mentionProps}
+          id="composer-body"
           aria-label={internal ? d.ticket.internalNote : d.ticket.reply}
           placeholder={
             internal

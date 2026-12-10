@@ -8,6 +8,7 @@ import { apiListQuery, readParams } from "@/lib/ticket-params";
 import { apiGet } from "@/lib/server-api";
 import { getI18n } from "@/lib/i18n/server";
 import { Tr } from "@/components/app/i18n";
+import { ListShortcuts } from "@/components/tickets/shortcuts";
 import type { Label, ProductOption, TicketCounts, TicketList } from "@/lib/tickets";
 import { pageTitle } from "@/lib/i18n/metadata";
 
@@ -49,7 +50,9 @@ async function InboxList({ searchParams }: Props) {
   const filtered = !!(params.q || params.product || params.priority || params.label);
   return (
     <div className="flex flex-col gap-3">
-      <ViewTabs
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <ViewTabs
         basePath="/internal"
         params={params}
         views={[
@@ -60,7 +63,10 @@ async function InboxList({ searchParams }: Props) {
           { key: "closed", label: d.ticket.viewClosed, view: "closed" },
           { key: "all", label: d.ticket.viewAll, view: "all" },
         ]}
-      />
+          />
+        </div>
+        <ListShortcuts nos={list.items.map((t) => t.ticketNo)} />
+      </div>
       <ListFilters basePath="/internal" params={params} products={products.items} showPriority labels={labels.items} />
       <TicketRows
         list={list}

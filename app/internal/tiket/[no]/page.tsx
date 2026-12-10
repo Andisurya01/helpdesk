@@ -13,6 +13,7 @@ import { SecretsPanel, WorkPanel } from "@/components/tickets/workbench";
 import { RelationsPanel } from "@/components/tickets/issues";
 import { TicketReleasePanel } from "@/components/tickets/releases";
 import type { IssueList } from "@/lib/issues";
+import { DetailShortcuts } from "@/components/tickets/shortcuts";
 
 /** Judul tab = nomor tiket, mis. "UJ-0001 · Helpdesk". */
 export async function generateMetadata({ params }: { params: Promise<{ no: string }> }) {
@@ -61,6 +62,16 @@ async function Detail({ params, searchParams }: Props) {
   ]);
   return (
     <>
+      <div className="-mt-4 flex items-center justify-end gap-2">
+        <DetailShortcuts
+          ticketNo={t.ticketNo}
+          meId={me.user.id}
+          assigneeId={t.assignee?.id ?? null}
+          canTake={t.permissions.assign && assignees.items.some((a) => a.id === me.user.id)}
+          canReply={t.permissions.reply}
+          canNote={t.permissions.internalNote}
+        />
+      </div>
       {sp.baru && <CreatedNotice ticketNo={t.ticketNo} />}
       <TicketHeader t={t} audience="internal" />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
