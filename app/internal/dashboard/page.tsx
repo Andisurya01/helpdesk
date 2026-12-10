@@ -1,25 +1,20 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { BarChart3 } from "lucide-react";
 import { Skeleton } from "@/components/ui/feedback";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState, MetricCard, PageBody, PageHeader } from "@/components/app/page-header";
+import { MetricCard, PageBody, PageHeader } from "@/components/app/page-header";
 import { DashboardFilters } from "@/components/dashboard/dashboard-filters";
 import { WeeklyChart } from "@/components/dashboard/weekly-chart";
-import { StatusBadge } from "@/components/app/ticket-bits";
+import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
 import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
 import { formatDuration, type InternalDashboard } from "@/lib/dashboard";
 import { getI18n } from "@/lib/i18n/server";
-import type { TicketStatus } from "@/lib/ticket-status";
 import { pageTitle } from "@/lib/i18n/metadata";
 
 export const generateMetadata = pageTitle("Dashboard", "Dashboard");
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-
-// Urutan kolom beban kerja: dari yang baru masuk sampai siap dicek.
-const WORK_STATUSES: TicketStatus[] = ["new", "triage", "need_info", "estimating", "awaiting_approval", "in_progress", "in_review", "ready_for_uat"];
 
 export default function DashboardPage({ searchParams }: Props) {
   return (
@@ -73,6 +68,7 @@ async function Dashboard({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
+      <DashboardTabs active="summary" org={org} />
       <DashboardFilters period={d.period} org={org} orgs={d.orgOptions} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -164,45 +160,6 @@ async function Dashboard({ searchParams }: Props) {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{x.workload}</CardTitle>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          {d.workload.length === 0 ? (
-            <EmptyState icon={<BarChart3 />} title={x.noWorkload} description={x.noWorkloadHint} />
-          ) : (
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-fg-2">
-                <tr className="border-b border-line">
-                  <th className="py-2 align-bottom font-normal">{x.developer}</th>
-                  <th className="py-2 align-bottom font-normal">{x.byStatus}</th>
-                  <th className="py-2 pl-3 text-right align-bottom font-normal">{x.total}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.workload.map((w) => (
-                  <tr key={w.userId} className="border-b border-line align-top last:border-0">
-                    <td className="py-2 pr-4">{w.name}</td>
-                    <td className="py-2">
-                      <div className="flex flex-wrap gap-1.5">
-                        {WORK_STATUSES.filter((s) => w.byStatus[s]).map((s) => (
-                          <span key={s} className="inline-flex items-center gap-1">
-                            <StatusBadge status={s} audience="internal" />
-                            <span className="font-mono text-xs tabular">{w.byStatus[s]}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    <Num n={w.total} />
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </CardContent>
-      </Card>
 
       <Card>
         <CardHeader>

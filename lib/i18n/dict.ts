@@ -341,7 +341,7 @@ const id = {
     inboxEmptyHint: "Tidak ada tiket di tampilan ini.",
     // dashboard
     dashAll: "Ringkasan semua PT dan produk.",
-    dashMine: "Ringkasan PT dan produk yang Anda tangani, serta beban kerja Anda.",
+    dashMine: "Ringkasan PT dan produk yang Anda tangani.",
     period: { "7d": "7 hari", "30d": "30 hari", month: "Bulan ini" } as Record<string, string>,
     periodLabel: "Periode",
     inPeriod: { "7d": "7 hari terakhir", "30d": "30 hari terakhir", month: "bulan ini" } as Record<string, string>,
@@ -920,7 +920,7 @@ const en: Dict = {
     inboxEmpty: "Inbox is empty",
     inboxEmptyHint: "No tickets in this view.",
     dashAll: "Overview of all companies and products.",
-    dashMine: "Overview of the companies and products you handle, and your workload.",
+    dashMine: "Overview of the companies and products you handle.",
     period: { "7d": "7 days", "30d": "30 days", month: "This month" },
     periodLabel: "Period",
     inPeriod: { "7d": "in the last 7 days", "30d": "in the last 30 days", month: "this month" },
