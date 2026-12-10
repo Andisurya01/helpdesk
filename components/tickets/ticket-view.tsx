@@ -21,6 +21,7 @@ import { Time, useI18n } from "@/components/app/i18n";
 import type { Dict } from "@/lib/i18n/dict";
 import { AttachmentList } from "@/components/tickets/attachments";
 import { SourceBadge, WidgetInfo } from "@/components/tickets/widget-info";
+import { GitMessage } from "@/components/tickets/git";
 
 export function TicketHeader({ t, audience }: { t: TicketDetail; audience: Audience }) {
   const { d } = useI18n();
@@ -135,6 +136,7 @@ export function Timeline({ t, audience }: { t: TicketDetail; audience: Audience 
 
 function MessageBubble({ m }: { m: TicketMessage }) {
   const { d } = useI18n();
+  if (m.kind === "git" && m.git) return <GitMessage git={m.git} createdAt={m.createdAt} />;
   const internal = m.visibility === "internal";
   const author = m.kind === "auto_reply" ? d.slaUi.autoReply : displayName(m.author, d);
   return (

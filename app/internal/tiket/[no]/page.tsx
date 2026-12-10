@@ -12,6 +12,7 @@ import type { Label, Option, ReplyTemplate, TicketDetail } from "@/lib/tickets";
 import { SecretsPanel, WorkPanel } from "@/components/tickets/workbench";
 import { RelationsPanel } from "@/components/tickets/issues";
 import { TicketReleasePanel } from "@/components/tickets/releases";
+import { GitPanel } from "@/components/tickets/git";
 import type { IssueList } from "@/lib/issues";
 import { DetailShortcuts } from "@/components/tickets/shortcuts";
 
@@ -101,6 +102,7 @@ async function Detail({ params, searchParams }: Props) {
           <WorkPanel t={t} allLabels={labels.items} meId={me.user.id} superAdmin={me.user.internalRole === "super_admin"} />
           <RelationsPanel t={t} openIssues={issues.items} />
           <TicketReleasePanel t={t} options={releases.items} />
+          <GitPanel t={t} />
           <SecretsPanel t={t} />
           <EstimateCard t={t} />
           <SlaPanel t={t} />

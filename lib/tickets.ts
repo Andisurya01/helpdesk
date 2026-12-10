@@ -1,6 +1,7 @@
 // Tipe data tiket dari helpdesk-api (/tickets) dan label tampilannya.
 import type { Priority, TicketStatus } from "@/lib/ticket-status";
 import type { ContractInfo } from "@/lib/contracts";
+import type { GitInfo, GitRef } from "@/lib/git";
 
 export const TICKET_TYPES = ["bug", "revision", "feature", "question"] as const;
 export type TicketType = (typeof TICKET_TYPES)[number];
@@ -93,6 +94,8 @@ export type TicketMessage = {
   attachments: Attachment[];
   /** Hanya pada catatan internal: siapa yang di-mention. */
   mentions?: Option[];
+  /** Pesan kind "git": rincian commit/PR (internal saja). */
+  git?: GitInfo;
 };
 
 export type TicketEvent = {
@@ -204,6 +207,8 @@ export type TicketDetail = TicketSummary & {
   mergedFrom: TicketRef[] | null;
   /** Rilis tiket; klien hanya menerimanya setelah terpasang di production PT-nya (tanpa id/status). */
   release?: ReleaseRef;
+  /** Commit/PR GitHub yang menyebut tiket ini (internal saja). */
+  gitRefs?: GitRef[];
 };
 
 export type ReleaseRef = { id?: string; version: string; status?: string; deployedAt: string | null };
