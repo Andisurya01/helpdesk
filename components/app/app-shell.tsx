@@ -101,7 +101,7 @@ export function AppShell({ variant, role, identity, user, banner, children }: Ap
       >
         <aside
           aria-label={d.shell.mainNav}
-          className="sticky top-0 hidden h-dvh w-(--sidebar-w) shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-200 md:flex collapsed:w-(--sidebar-w-collapsed)"
+          className="sticky top-0 hidden h-dvh w-(--sidebar-w) shrink-0 flex-col border-r print:hidden! border-line bg-sidebar transition-[width] duration-200 md:flex collapsed:w-(--sidebar-w-collapsed)"
         >
           <SidebarBody {...sidebarProps} collapsed={collapsed}>
             <NavButton
@@ -122,7 +122,7 @@ export function AppShell({ variant, role, identity, user, banner, children }: Ap
 
         <div className="flex min-w-0 flex-1 flex-col">
           {banner}
-          <header className="sticky top-0 z-20 flex h-topbar shrink-0 items-center gap-2 border-b border-line bg-page/90 px-3 backdrop-blur-md md:px-4">
+          <header className="sticky top-0 z-20 flex h-topbar print:hidden shrink-0 items-center gap-2 border-b border-line bg-page/90 px-3 backdrop-blur-md md:px-4">
             <Button
               variant="ghost"
               size="icon-sm"

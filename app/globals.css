@@ -228,3 +228,14 @@
     flex-shrink: 0;
   }
 }
+
+/* Cetak / Simpan PDF (mis. laporan bulanan): menu disembunyikan lewat varian print:, tema dipaksa terang oleh halamannya. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  body {
+    background: #fff;
+  }
+}

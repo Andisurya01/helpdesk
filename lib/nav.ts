@@ -41,6 +41,7 @@ export const portalNav: NavConfig = {
       items: [
         { href: "/pengguna", label: { id: "Pengguna", en: "Users" }, icon: Users, roles: ["admin"] },
         { href: "/kontrak", label: { id: "Kontrak", en: "Contracts" }, icon: FileText, roles: ["admin"] },
+        { href: "/laporan", label: { id: "Laporan", en: "Reports" }, icon: ChartNoAxesColumn, roles: ["admin"] },
       ],
     },
   ],
@@ -65,7 +66,7 @@ export const internalNav: NavConfig = {
         { href: "/internal/klien", label: { id: "Klien", en: "Clients" }, icon: Building2, roles: ["super_admin"] },
         { href: "/internal/produk", label: { id: "Produk", en: "Products" }, icon: Package, roles: ["super_admin"] },
         { href: "/internal/pengumuman", label: { id: "Pengumuman", en: "Announcements" }, icon: Megaphone, roles: ["super_admin"] },
-        { href: "/internal/laporan", label: { id: "Laporan", en: "Reports" }, icon: FileText, roles: ["super_admin"] },
+        { href: "/internal/laporan", label: { id: "Laporan", en: "Reports" }, icon: FileText },
       ],
     },
   ],
