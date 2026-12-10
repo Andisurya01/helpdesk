@@ -18,6 +18,15 @@ export type NotificationItem = {
 
 export type NotificationPage = { items: NotificationItem[]; unread: number; more: boolean };
 
+/** Pengaturan ringkasan email (GET/PUT /me/digest). kind kosong = akun ini tidak menerima ringkasan. */
+export type DigestSetting = {
+  kind: "daily" | "weekly" | "";
+  enabled: boolean;
+  sendHour: number;
+  timezone: string;
+  lastSentAt: string | null;
+};
+
 export type NotificationPreference = {
   type: string;
   label: string;

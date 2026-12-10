@@ -7,7 +7,9 @@ import { NotificationPreferences } from "@/components/account/notification-prefe
 import { ChannelSettings, type MyChannels } from "@/components/account/channels";
 import { getCurrentUser } from "@/lib/session";
 import { apiGet } from "@/lib/server-api";
-import type { NotificationPreference } from "@/lib/notifications";
+import type { DigestSetting, NotificationPreference } from "@/lib/notifications";
+import { DigestSettings } from "@/components/account/digest-settings";
+import { getI18n } from "@/lib/i18n/server";
 import { pageTitle } from "@/lib/i18n/metadata";
 
 export const generateMetadata = pageTitle("Profil", "Profile");
@@ -24,6 +26,10 @@ export default function ProfilPage() {
           <Preferences />
         </Suspense>
       </Section>
+      {/* Hanya Admin Klien yang menerima ringkasan; tanpa kerangka supaya anggota tidak melihat kotak kosong sesaat. */}
+      <Suspense fallback={null}>
+        <Digest />
+      </Suspense>
       <Section title={<Tr k="channels.title" />} description={<Tr k="channels.description" />}>
         <Suspense fallback={<Skeleton className="h-40" />}>
           <Channels />
@@ -45,4 +51,18 @@ async function Channels() {
 async function Preferences() {
   const { items } = await apiGet<{ items: NotificationPreference[] }>("/me/notification-preferences");
   return <NotificationPreferences initial={items} />;
+}
+
+/** Ringkasan email: hanya untuk akun yang menerimanya (internal harian, Admin Klien mingguan). */
+async function Digest() {
+  const [setting, { d }] = await Promise.all([apiGet<DigestSetting>("/me/digest"), getI18n()]);
+  if (!setting.kind) return null;
+  return (
+    <Section
+      title={d.digest.title}
+      description={setting.kind === "weekly" ? d.digest.descriptionWeekly : d.digest.descriptionDaily}
+    >
+      <DigestSettings initial={setting} />
+    </Section>
+  );
 }

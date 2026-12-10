@@ -1,4 +1,4 @@
-// Teks fitur Fase 3 (Issue Induk, relasi tiket, rilis, laporan, kanban).
+// Teks fitur Fase 3 (Issue Induk, relasi tiket, rilis, ringkasan email, laporan, kanban).
 // Digabung ke kamus utama di dict.ts; struktur bahasa Inggris wajib sama (tipe F3).
 
 const id = {
@@ -125,6 +125,21 @@ const id = {
     goLive: "Go-live",
     open: "Buka aplikasi",
     viewChangelog: "Lihat riwayat pembaruan",
+  },
+  digest: {
+    title: "Ringkasan email",
+    descriptionDaily:
+      "Satu email setiap pagi berisi tiket baru, tiket yang menunggu developer, SLA yang hampir habis atau terlewati, dan tiket yang di-assign ke Anda.",
+    descriptionWeekly:
+      "Satu email setiap Senin berisi tiket PT Anda yang menunggu tindakan, tiket yang selesai, dan rilis yang terpasang selama seminggu terakhir.",
+    enable: "Kirim ringkasan",
+    hour: "Jam kirim",
+    scheduleDaily: (hour: string, tz: string) => `Setiap hari pukul ${hour} (${tz}).`,
+    scheduleWeekly: (hour: string, tz: string) => `Setiap Senin pukul ${hour} (${tz}).`,
+    off: "Ringkasan tidak dikirim.",
+    lastSent: "Terakhir dikirim",
+    never: "Belum pernah dikirim.",
+    emptyNote: "Email tidak dikirim bila tidak ada yang perlu dilaporkan.",
   },
 };
 
@@ -254,6 +269,21 @@ const en: F3 = {
     goLive: "Go-live",
     open: "Open app",
     viewChangelog: "View update history",
+  },
+  digest: {
+    title: "Email summary",
+    descriptionDaily:
+      "One email each morning with new tickets, tickets waiting for a developer, SLAs almost up or missed, and tickets assigned to you.",
+    descriptionWeekly:
+      "One email every Monday with your company's tickets waiting for action, resolved tickets, and releases deployed over the past week.",
+    enable: "Send summary",
+    hour: "Send at",
+    scheduleDaily: (hour: string, tz: string) => `Every day at ${hour} (${tz}).`,
+    scheduleWeekly: (hour: string, tz: string) => `Every Monday at ${hour} (${tz}).`,
+    off: "The summary is not sent.",
+    lastSent: "Last sent",
+    never: "Not sent yet.",
+    emptyNote: "No email is sent when there's nothing to report.",
   },
 };
 
