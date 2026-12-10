@@ -21,6 +21,8 @@ export type TicketSummary = {
   affectedCount: number;
   createdAt: string;
   lastActivityAt: string;
+  /** Asal laporan: portal | widget | internal. */
+  source?: "portal" | "widget" | "internal";
   /** Hanya untuk tim internal. */
   outOfContract?: boolean;
   sla?: SlaStatus;

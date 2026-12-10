@@ -20,6 +20,7 @@ import { MentionText } from "@/components/tickets/mentions";
 import { Time, useI18n } from "@/components/app/i18n";
 import type { Dict } from "@/lib/i18n/dict";
 import { AttachmentList } from "@/components/tickets/attachments";
+import { SourceBadge, WidgetInfo } from "@/components/tickets/widget-info";
 
 export function TicketHeader({ t, audience }: { t: TicketDetail; audience: Audience }) {
   const { d } = useI18n();
@@ -34,6 +35,7 @@ export function TicketHeader({ t, audience }: { t: TicketDetail; audience: Audie
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={t.status} audience={audience} />
         <Badge variant="outline">{d.ticket.type[t.type]}</Badge>
+        <SourceBadge source={t.source} />
         <PriorityIndicator priority={t.priority} showLabel />
         {t.environment && <Badge variant="subtle">{t.environment === "production" ? "Production" : "Staging"}</Badge>}
         {audience === "internal" && t.sla && <SlaBadge sla={t.sla} />}
@@ -75,6 +77,7 @@ export function ReportCard({ t }: { t: TicketDetail }) {
             ))}
           </dl>
         )}
+        <WidgetInfo t={t} />
       </CardContent>
     </Card>
   );
@@ -236,7 +239,7 @@ export function InfoPanel({ t, audience }: { t: TicketDetail; audience: Audience
           {t.pageUrl && <Row label={d.ticket.page} value={t.pageUrl} />}
           {t.affectedCount > 1 && <Row label={d.ticket.affected} value={d.ticket.affectedPeople(t.affectedCount)} />}
           {t.resolvedAt && <Row label={d.ticket.resolved} value=<Time iso={t.resolvedAt} /> />}
-          {internal && ua && <Row label={d.ticket.browser} value={ua} small />}
+          {internal && ua && t.source !== "widget" && <Row label={d.ticket.browser} value={ua} small />}
           {c && (
             <Row
               label={d.contract.title}
