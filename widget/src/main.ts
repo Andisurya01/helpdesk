@@ -2,7 +2,7 @@
 // Pasang: <script src="{web}/widget/v1.js" data-key="wk_…" data-api="{api}" [data-lang="id|en"] [data-button="false"] async></script>
 // API JS: window.HelpdeskWidget.identify({ email, name, userHash }), .open(), .close().
 // Panggilan sebelum skrip termuat bisa diantrekan lewat stub: window.HelpdeskWidget = { q: [["identify", {...}]] }.
-import { domToCanvas } from "modern-screenshot";
+import { captureViewport } from "./capture";
 import { openAnnotator, renderToBlob, type Shape } from "./annotate";
 import { captureErrors, clientInfo } from "./context";
 import { h, trapFocus } from "./dom";
@@ -408,26 +408,6 @@ function isArguments(v: unknown): boolean {
 function whenBody(fn: () => void) {
   if (document.body) fn();
   else document.addEventListener("DOMContentLoaded", fn, { once: true });
-}
-
-/** Screenshot area yang sedang terlihat (viewport). Widget sendiri dikecualikan dari gambar. */
-async function captureViewport(host: HTMLElement | null): Promise<HTMLImageElement> {
-  const de = document.documentElement;
-  const bg = getComputedStyle(document.body).backgroundColor;
-  const canvas = await domToCanvas(de, {
-    width: window.innerWidth,
-    height: window.innerHeight,
-    scale: Math.min(window.devicePixelRatio || 1, 2),
-    backgroundColor: bg && bg !== "rgba(0, 0, 0, 0)" ? bg : getComputedStyle(de).backgroundColor || "#ffffff",
-    style: { transform: `translate(${-window.scrollX}px, ${-window.scrollY}px)`, transformOrigin: "0 0" },
-    filter: (node) => node !== host,
-    timeout: 15000,
-  });
-  const src = canvas.toDataURL("image/png");
-  const img = new Image();
-  img.src = src;
-  await img.decode();
-  return img;
 }
 
 /** PNG bila muat dalam batas; selain itu JPEG agar tidak ditolak server. */

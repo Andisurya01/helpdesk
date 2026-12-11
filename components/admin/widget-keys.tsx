@@ -212,9 +212,11 @@ function SecretOnce({ k, onDone }: { k: NewWidgetKey; onDone: () => void }) {
   const x = d.widget;
   // Hanya dirender di browser (isi dialog setelah kunci dibuat).
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const snippet = `<script src="${origin}/widget/v1.js" data-key="${k.key}" data-api="${PUBLIC_API_URL}" async></script>`;
+  // Stub antrean: v1.js dimuat async, jadi identify()/open() yang dipanggil lebih dulu disimpan lalu diputar ulang.
+  const snippet = `<script>window.HelpdeskWidget=window.HelpdeskWidget||{q:[],identify:function(u){this.q.push(["identify",u])},open:function(){this.q.push(["open"])}}</script>
+<script src="${origin}/widget/v1.js" data-key="${k.key}" data-api="${PUBLIC_API_URL}" async></script>`;
   const identify = `// Halaman (setelah user login), nilai userHash dihitung di backend:
-window.HelpdeskWidget?.identify({ email: user.email, name: user.name, userHash });
+window.HelpdeskWidget.identify({ email: user.email, name: user.name, userHash });
 
 // Go
 mac := hmac.New(sha256.New, []byte(os.Getenv("HELPDESK_WIDGET_SECRET")))

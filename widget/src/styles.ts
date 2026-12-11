@@ -69,6 +69,7 @@ textarea{min-height:96px;resize:vertical}
 .done svg{width:36px;height:36px;color:var(--ok)}
 .done h3{margin:0;font-size:15px;font-weight:500}
 .done p{margin:0;color:var(--fg-2)}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* editor coretan */
 .ann{position:fixed;inset:0;z-index:2147483002;display:flex;flex-direction:column;background:var(--bg)}
