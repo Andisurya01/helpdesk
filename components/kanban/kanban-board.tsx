@@ -136,7 +136,7 @@ export function KanbanBoard({ board, filter }: { board: Board; filter: Filter })
 
       {board.truncated && <Banner variant="quiet">{d.board.truncated(board.items.length)}</Banner>}
 
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:snap-none md:px-0">
+      <div className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:snap-none md:px-0">
         {columns.map((s) => {
           const items = byStatus.get(s) ?? [];
           const waiting = WAITING_CLIENT.includes(s);
