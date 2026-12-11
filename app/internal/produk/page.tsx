@@ -72,7 +72,7 @@ async function ProductList() {
           action={
             <div className="flex items-center gap-1">
               <Button size="sm" variant="ghost" asChild>
-                <Link href={`/internal/produk/${p.id}/field`}>
+                <Link href={`/internal/produk/${p.id}/field`} aria-label={`${d.fields.manage}: ${p.name}`}>
                   <ListPlus />
                   <span className="hidden sm:inline">{d.fields.manage}</span>
                 </Link>
