@@ -1,5 +1,6 @@
 // Kontrak per Produk Klien (helpdesk-api /admin/client-products/:id/contracts) dan ringkasan kuotanya.
 import type { Dict } from "@/lib/i18n/dict";
+import type { BusinessHour, SLATarget } from "@/lib/sla";
 
 export type RevisionMode = "free" | "quota" | "paid";
 
@@ -36,6 +37,40 @@ export type ContractInfo = Pick<
   | "rateAmount"
   | "rateUnit"
 >;
+
+/** Kontrak di portal (GET /org/contracts, hanya Admin Klien); catatan internal tidak dikirim API. */
+export type PortalContract = Omit<
+  Contract,
+  "slaPolicyId" | "notes" | "ticketCount"
+> & {
+  /** Hanya kontrak aktif; 0 = berakhir hari ini. */
+  daysLeft: number | null;
+  targets: SLATarget[];
+};
+
+export type OrgContractsView = {
+  products: { id: string; name: string; contracts: PortalContract[] }[];
+  workHours: { timezone: string; hours: BusinessHour[] } | null;
+};
+
+/** Gabungkan hari berurutan dengan jam yang sama: Senin–Jumat 08:00–17:00. */
+export function groupHours(hours: BusinessHour[]) {
+  const byDay = new Map<number, string[]>();
+  for (const h of hours) {
+    byDay.set(h.weekday, [
+      ...(byDay.get(h.weekday) ?? []),
+      `${h.opensAt}–${h.closesAt}`,
+    ]);
+  }
+  const out: { from: number; to: number; time: string }[] = [];
+  for (const [day, times] of [...byDay].sort((a, b) => a[0] - b[0])) {
+    const time = times.join(", ");
+    const last = out.at(-1);
+    if (last && last.to === day - 1 && last.time === time) last.to = day;
+    else out.push({ from: day, to: day, time });
+  }
+  return out;
+}
 
 const num = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
 
