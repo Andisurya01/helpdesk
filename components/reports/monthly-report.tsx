@@ -10,6 +10,7 @@ import { EmptyState, MetricCard, PageHeader } from "@/components/app/page-header
 import { StatusBadge } from "@/components/app/ticket-bits";
 import { Time, useI18n } from "@/components/app/i18n";
 import { PUBLIC_API_URL } from "@/lib/api";
+import { formatDay } from "@/lib/contracts";
 import { formatDuration } from "@/lib/dashboard";
 import { formatMonth, formatNumber, formatRupiah, type MonthlyReport } from "@/lib/reports";
 import { PRIORITIES, PRIORITY_LABEL, statusDisplay, TICKET_STATUSES } from "@/lib/ticket-status";
@@ -143,7 +144,7 @@ export function MonthlyReportView({ r }: { r: MonthlyReport }) {
                       <p className="font-medium">
                         {c.productName} · {d.contract.kinds[c.kind] ?? c.kind} · {d.contract.modes[c.revisionMode] ?? c.revisionMode}
                       </p>
-                      <p className="text-xs text-fg-3">{x.until(c.endsOn)}</p>
+                      <p className="text-xs text-fg-3">{x.until(formatDay(c.endsOn, locale))}</p>
                       {c.revisionMode === "quota" && c.quotaAmount !== null && (
                         <p>
                           <span className="text-fg-2">{x.quotaUsed}: </span>
@@ -231,7 +232,7 @@ export function MonthlyReportView({ r }: { r: MonthlyReport }) {
                         </td>
                         <td className="whitespace-nowrap py-1.5 pr-3">{t.resolvedAt ? <Time iso={t.resolvedAt} format="short" /> : "—"}</td>
                         <td className="whitespace-nowrap py-1.5 pr-3">
-                          {t.slaBreached === null ? "—" : t.slaBreached ? x.slaBreached : x.slaMet}
+                          {t.sla === null ? "—" : { met: x.slaMet, breached: x.slaBreached, running: x.slaRunning }[t.sla]}
                         </td>
                         {r.internal && <td className="whitespace-nowrap py-1.5 pr-3">{t.assignee ?? "—"}</td>}
                         {r.internal && (

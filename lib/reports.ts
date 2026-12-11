@@ -30,7 +30,7 @@ export type ReportTicket = {
   createdAt: string;
   firstResponseAt: string | null;
   resolvedAt: string | null;
-  slaBreached: boolean | null;
+  sla: "met" | "breached" | "running" | null;
   rating: "up" | "down" | null;
   version: string | null;
   /** Hanya internal. */
